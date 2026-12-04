@@ -397,14 +397,12 @@
     ) {
       const cards = document.querySelectorAll('.reveal-card');
       cards.forEach((el) => {
-        el.style.opacity = '0.25';
         el.style.transform = 'translateY(18px)';
-        el.style.transition = 'opacity 0.45s ease-out, transform 0.45s ease-out';
+        el.style.transition = 'transform 0.45s ease-out';
       });
       const observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
             entry.target.style.transform = 'translateY(0)';
             observer.unobserve(entry.target);
           }
