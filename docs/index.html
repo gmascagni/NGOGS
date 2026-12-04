@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Noob's Guide to Off-Grid Survival — Snap a Photo. Solve It Offline.</title>
+  <meta name="description" content="Complete offline survival handbook with on-device photo diagnostics, hands-free voice guidance, and instant search across 17,000+ pages of verified field manuals.">
+  <meta property="og:title" content="Noob's Guide to Off-Grid Survival">
+  <meta property="og:description" content="Snap a photo to diagnose engine, solar, or wound issues offline—backed by 17,000+ searchable manual pages and hands-free voice instructions.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./media/og-preview.jpg">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./terrain-engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link visually-hidden">Skip to content</a>
+
+  <!-- 1. Minimal Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="12 5 15 12 12 10 9 12" fill="currentColor"></polygon>
+            <polygon points="12 19 15 12 12 14 9 12"></polygon>
+          </svg>
+        </span>
+        <span>Noob's Guide</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#tour">App Tour</a>
+        <a href="#live-demo">Photo Triage</a>
+        <a href="#features">Features</a>
+        <a href="#field-specs">Field Specs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 2. Split Cinema Hero with Live Topographic Contour Engine -->
+    <section id="walkthrough" class="hero-section">
+      <canvas id="terrainCanvas" class="terrain-backdrop" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">100% OFFLINE · NO SIGNAL REQUIRED</span>
+          <h1 class="hero-title">Snap a Photo. <span class="accent">Solve It Off the Grid.</span></h1>
+          <p class="hero-lead">
+            The Noob's Guide to Off-Grid Survival pairs instant offline photo diagnostics with over 17,000 searchable manual pages and a human-sounding voice guide—built for blackouts, remote cabins, and zero cell coverage.
+          </p>
+          <div class="hero-actions">
+            <button type="button" id="btnHeroWatch" class="btn btn-primary">▶ Watch AI Demo Video</button>
+            <a href="#live-demo" class="btn">🔬 Try Photo Triage Live</a>
+          </div>
+          <div class="stats-strip" aria-label="Key product highlights">
+            <div class="stat-item">
+              <strong>Photo AI</strong>
+              <span>On-device issue inspection</span>
+            </div>
+            <div class="stat-item">
+              <strong>17,000+</strong>
+              <span>Searchable manual pages</span>
+            </div>
+            <div class="stat-item">
+              <strong>Voice Guide</strong>
+              <span>Hands-free step readout</span>
+            </div>
+            <div class="stat-item">
+              <strong>0 Cloud</strong>
+              <span>No Wi-Fi or account needed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinema-card">
+          <div class="video-stage">
+            <video id="walkthroughVideo" controls preload="metadata" poster="./media/poster.webp" playsinline>
+              <source src="./media/walkthrough.mp4" type="video/mp4">
+              Your browser does not support embedded video playback.
+            </video>
+            <button type="button" id="heroPosterOverlay" class="hero-poster-overlay" aria-label="Play walkthrough video demonstrating offline photo diagnosis and search">
+              <img src="./media/poster.webp" alt="Walkthrough preview: Noob's Guide to Off-Grid Survival laptop workstation with AI photo inspection" width="1920" height="1080" fetchpriority="high">
+              <span class="poster-play-pill">▶ PLAY 1080p DEMO</span>
+            </button>
+          </div>
+          <div id="chapterBar" class="chapter-bar" role="group" aria-label="Video chapters">
+            <button type="button" class="chapter-btn" data-start="0.45" aria-pressed="true">
+              <span class="ch-time">0:00</span>
+              <span class="ch-label">Ready Offline</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="16.01" aria-pressed="false">
+              <span class="ch-time">0:16</span>
+              <span class="ch-label">Snap Photo AI</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="31.89" aria-pressed="false">
+              <span class="ch-time">0:32</span>
+              <span class="ch-label">Fix &amp; Voice</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="46.44" aria-pressed="false">
+              <span class="ch-time">0:46</span>
+              <span class="ch-label">17k Search</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="61.12" aria-pressed="false">
+              <span class="ch-time">1:01</span>
+              <span class="ch-label">Built Ready</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive App Tour Grid -->
+    <section id="tour" class="band">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Visual Field Workflow</span>
+          <h2>Show the Problem. Get the Verified Answer.</h2>
+          <p>Point your camera at a broken engine, faulted charge controller, or unfamiliar plant—or search your offline library without waiting on internet connectivity.</p>
+        </div>
+
+        <div class="tour-grid">
+          <article class="tour-card reveal-card">
+            <div class="tour-thumb">
+              <span class="tour-badge">ENGINE TROUBLESHOOTING</span>
+              <img src="./assets/scene-engine.webp" alt="Gloved hands holding a carbon-fouled spark plug next to an open generator cylinder head" width="1600" height="900" loading="lazy">
+            </div>
+            <div class="tour-body">
+              <h3>Identify Fouled Plugs &amp; Fuel Faults by Photo</h3>
+              <p>Upload a close-up photo and symptom tags to pinpoint electrode carbon buildup, air-fuel imbalance, exact gap specs, and numbered teardown checks.</p>
+              <div class="tour-actions">
+                <button type="button" class="btn btn-sm"
+                  data-inspect-img="./assets/scene-engine.webp"
+                  data-inspect-title="Engine & Generator Photo Diagnosis"
+                  data-inspect-desc="Snap or drop a photo of a fouled spark plug, sheared bolt, or engine symptom. Get required sockets, electrode gap settings (0.030 in / 0.76 mm), and manual page links completely offline.">
+                  🔍 Inspect Screen
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="1">▶ Watch Clip →</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tour-card reveal-card">
+            <div class="tour-thumb">
+              <span class="tour-badge">SOLAR &amp; OFF-GRID POWER</span>
+              <img src="./assets/scene-solar.webp" alt="Off-grid cabin solar charge controller, DC breakers, and lithium battery bank with copper cabling" width="1600" height="900" loading="lazy">
+            </div>
+            <div class="tour-body">
+              <h3>Troubleshoot Solar Arrays &amp; Battery Cutoffs</h3>
+              <p>Verify cold-weather charging lockouts, inline DC fuse sizing, and panel open-circuit limits before reconnecting expensive cabin battery banks.</p>
+              <div class="tour-actions">
+                <button type="button" class="btn btn-sm"
+                  data-inspect-img="./assets/scene-solar.webp"
+                  data-inspect-title="Cabin Solar & Battery Inspection"
+                  data-inspect-desc="Inspect solar charge controller wiring and battery voltage cutoffs alongside built-in array wattage sizing and transfer-switch generator safety checklists.">
+                  🔍 Inspect Screen
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="2">▶ Watch Clip →</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tour-card reveal-card">
+            <div class="tour-thumb">
+              <span class="tour-badge danger">FORAGING SAFETY GUARDRAIL</span>
+              <img src="./assets/scene-foraging.webp" alt="White umbrella wildflowers with speckled stems beside a weathered leather field notebook" width="1600" height="900" loading="lazy">
+            </div>
+            <div class="tour-body">
+              <h3>Built-In Guardrails That Prevent Deadly Mistakes</h3>
+              <p>Our foraging module explicitly forbids eating any wild plant or mushroom based on AI or photos alone—pairing warnings with verified printable field keys.</p>
+              <div class="tour-actions">
+                <button type="button" class="btn btn-sm"
+                  data-inspect-img="./assets/scene-foraging.webp"
+                  data-inspect-title="Wild Foraging Guardrail & Print Key Cross-Check"
+                  data-inspect-desc="Deadly lookalikes closely mimic edible plants. Noob's Guide blocks positive edibility claims on photos and cites printed taxonomy manuals instead.">
+                  🔍 Inspect Screen
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="3">▶ Watch Clip →</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tour-card reveal-card">
+            <div class="tour-thumb">
+              <span class="tour-badge">COMPLETE FIELD STATION</span>
+              <img src="./assets/scene-kit.webp" alt="Flat-lay off-grid preparedness kit with rugged tablet, orange tourniquet, dropper bottle, canteen, headlamp, and radio" width="1600" height="900" loading="lazy">
+            </div>
+            <div class="tour-body">
+              <h3>From Medical Trauma to Purified Drinking Water</h3>
+              <p>Keep trauma checklists, exact household bleach water drops, home-mix rehydration ratios, and emergency radio frequencies one click away without signal.</p>
+              <div class="tour-actions">
+                <button type="button" class="btn btn-sm"
+                  data-inspect-img="./assets/scene-kit.webp"
+                  data-inspect-title="All-In-One Emergency Playbooks & Calculators"
+                  data-inspect-desc="Includes a standalone zero-script fallback checklist page so critical trauma, water, and generator rules still open in any recovery browser.">
+                  🔍 Inspect Screen
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="4">▶ Watch Clip →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Photo Triage & Instant Search Demo -->
+    <section id="live-demo" class="band band-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Interactive Preview</span>
+          <h2>Test the Photo Triage &amp; Manual Search Flow</h2>
+          <p>Select a captured field photo below to preview how structured offline diagnosis and built-in safety warnings work side-by-side with instant manual lookup.</p>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="sample-picker" role="group" aria-label="Sample field photos">
+            <button type="button" class="sample-btn" data-sample="engine" aria-pressed="true">
+              <img src="./assets/scene-engine.webp" alt="" width="1600" height="900" loading="lazy">
+              <div>
+                <strong>1. Carbon-Fouled Spark Plug</strong>
+                <span>Generator won't start · heavy soot</span>
+              </div>
+            </button>
+            <button type="button" class="sample-btn" data-sample="solar" aria-pressed="false">
+              <img src="./assets/scene-solar.webp" alt="" width="1600" height="900" loading="lazy">
+              <div>
+                <strong>2. Solar Battery Lockout</strong>
+                <span>Freezing cabin · charge controller off</span>
+              </div>
+            </button>
+            <button type="button" class="sample-btn" data-sample="foraging" aria-pressed="false">
+              <img src="./assets/scene-foraging.webp" alt="" width="1600" height="900" loading="lazy">
+              <div>
+                <strong>3. Wild Umbel Specimen</strong>
+                <span>Foraging tab · safety guardrail active</span>
+              </div>
+            </button>
+          </div>
+
+          <div id="triageSampleOutput" class="triage-result-panel" aria-live="polite"></div>
+        </div>
+
+        <div class="search-demo-panel">
+          <h3 style="margin-bottom:0.65rem;">Instant Search Across 17,000+ Indexed Manual Pages</h3>
+          <div class="search-bar-row">
+            <label for="demoSearchInput" class="visually-hidden">Search survival topics</label>
+            <input type="search" id="demoSearchInput" placeholder="Try: bleach, tourniquet, generator, ORS, spark..." value="bleach">
+          </div>
+          <div class="chip-row">
+            <button type="button" class="pill-btn" data-query="bleach">bleach</button>
+            <button type="button" class="pill-btn" data-query="tourniquet">tourniquet</button>
+            <button type="button" class="pill-btn" data-query="generator">generator</button>
+            <button type="button" class="pill-btn" data-query="ORS">ORS</button>
+            <button type="button" class="pill-btn" data-query="spark">spark</button>
+          </div>
+          <div id="demoSearchHits" class="search-hits"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Focused Feature Grid (6 cards max) -->
+    <section id="features" class="band">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Core Capabilities</span>
+          <h2>Everything Beginners &amp; Cabin Builders Actually Need</h2>
+          <p>Designed to cut through panic in the first thirty minutes when internet tutorials and phone calls are gone.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">VISUAL DIAGNOSTICS</span>
+            <h3>Snap a Photo to Find the Fault</h3>
+            <p>Drop photos or use your webcam to inspect wounds, engine parts, or cabin hardware with clear tool lists and step-by-step repair checks—all offline.</p>
+          </article>
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">INSTANT SEARCH</span>
+            <h3>Jump Straight to Exact Pages</h3>
+            <p>Search tens of thousands of medical, mechanical, agricultural, and electrical pages in milliseconds with highlighted excerpts and page links.</p>
+          </article>
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">HANDS-FREE VOICE</span>
+            <h3>Natural Spoken Step Readouts</h3>
+            <p>Keep greasy gloves on engines or hands on pressure bandages while a calm, natural voice reads one step at a time with keyboard pause and repeat.</p>
+          </article>
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">30-SECOND PLAYBOOKS</span>
+            <h3>Stress-Proof Critical Checklists</h3>
+            <p>Trauma bleeding control, oral rehydration mix, water chlorination, hypothermia care, and generator transfer-switch safety with sources attached.</p>
+          </article>
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">FIELD CALCULATORS</span>
+            <h3>Zero-Guesswork Survival Math</h3>
+            <p>Instant deterministic math for household bleach drops, dehydration salt/sugar weights, solar array sizing, emergency dipole antennas, and pressure canning.</p>
+          </article>
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">AIR-GAPPED SAFETY</span>
+            <h3>Zero Tracking &amp; Graceful Fallbacks</h3>
+            <p>Your photos, field logs, and searches never leave your computer. Even if local AI is stopped, manual citations and static playbooks stay online.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Responsive Field Reference Table (responsive-table guide) -->
+    <section id="field-specs" class="band band-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Verified Baselines</span>
+          <h2>Quick-Check Off-Grid Reference Ratios</h2>
+          <p>Toggle between US Imperial and Metric measurements to inspect the single-source standards used across our playbooks and calculators.</p>
+        </div>
+
+        <div class="unit-toolbar">
+          <button type="button" id="btnToggleUnits" class="btn btn-sm" aria-pressed="false">Showing: US Imperial (Switch to Metric)</button>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="fieldRefCaption" class="table-wrapper">
+          <table class="spec-table">
+            <caption id="fieldRefCaption">Critical Emergency Water, Medical &amp; Cabin Power Standards</caption>
+            <thead>
+              <tr>
+                <th scope="col">Procedure / System</th>
+                <th scope="col">Baseline Value</th>
+                <th scope="col">Critical Safeguard</th>
+              </tr>
+            </thead>
+            <tbody id="fieldSpecsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Clean Closing CTA -->
+    <section class="band">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2>Ready When the Grid Isn't.</h2>
+            <p style="color:var(--text-muted); max-width:56ch; margin-top:0.35rem;">
+              Replay the full photo-triage walkthrough above or test the live interactive diagnostic preview anytime with zero sign-ups or subscriptions.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a href="#walkthrough" class="btn btn-primary">↑ Watch Walkthrough</a>
+            <a href="#live-demo" class="btn">Try Photo Diagnostics</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Noob's Guide to Off-Grid Survival — Informational reference only; not a substitute for emergency services, licensed medical care, or professional electrical installation.</div>
+      <div>100% Air-Gapped Field Station Showcase</div>
+    </div>
+  </footer>
+
+  <!-- Native Screen Lightbox Dialog (light-dismiss-a-dialog + animate-to-from-top-layer) -->
+  <dialog id="screenLightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-head">
+      <h2 id="lightboxTitle" style="font-size:1.05rem;">Scene Preview</h2>
+      <button type="button" id="btnCloseLightbox" class="lightbox-close" aria-label="Close preview">&times;</button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="./assets/scene-engine.webp" alt="Scene preview" width="1600" height="900" fetchpriority="low">
+      <p id="lightboxCaption" style="color:var(--text-muted); font-size:0.94rem;"></p>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[
+  {
+    "label": "Ready Offline",
+    "start": 0.45,
+    "end": 16.01
+  },
+  {
+    "label": "Snap Photo AI",
+    "start": 16.01,
+    "end": 31.87
+  },
+  {
+    "label": "Fix & Voice",
+    "start": 31.87,
+    "end": 46.42
+  },
+  {
+    "label": "17k Search",
+    "start": 46.42,
+    "end": 61.11
+  },
+  {
+    "label": "Built Ready",
+    "start": 61.11,
+    "end": 73.75
+  }
+]
