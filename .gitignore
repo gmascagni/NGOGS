@@ -3,3 +3,16 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# AEGIS heavy offline archives, local runtime & private keys
+app/portable_apps/
+app/archives/library/
+app/archives/models/
+app/archives/triage/
+app/archives/zim/
+app/archives/search_index.db
+app/archives/catalog_status.js
+app/.aegis_keepalive
+*.zim
+*.gguf
+*.key

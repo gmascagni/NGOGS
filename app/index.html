@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tactical">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS // Offline Knowledge Repository &amp; AI Station</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080b0f'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='38' font-family='monospace' fill='%2300ff9d'%3E%CE%A9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <script defer src="./archives/catalog_status.js"></script>
+  <script defer src="./assets/vendor/minisearch.min.js"></script>
+  <script defer src="./assets/vendor/marked.min.js"></script>
+  <script defer src="./assets/vendor/purify.min.js"></script>
+  <script defer src="./assets/js/safe-html.js"></script>
+  <script defer src="./assets/js/storage.js"></script>
+  <script defer src="./assets/js/catalog-data.js"></script>
+  <script defer src="./assets/js/playbooks-data.js"></script>
+  <script defer src="./assets/js/calculators.js"></script>
+  <script defer src="./assets/js/search.js"></script>
+  <script defer src="./assets/js/ai-chat.js"></script>
+  <script defer src="./assets/js/triage.js"></script>
+  <script defer src="./assets/js/voice-guide.js"></script>
+  <script defer src="./assets/js/app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <div id="aegisLiveRegion" class="visually-hidden" aria-live="polite"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-symbol" aria-hidden="true">Ω</div>
+      <div class="brand-meta">
+        <h1>AEGIS // KNOWLEDGE ENGINE <span>AIR-GAPPED</span></h1>
+        <p>STANDALONE PORTABLE COLD-STORAGE ARCHIVE &amp; LOCAL AI STATION</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="hud-telemetry">
+        <div class="telemetry-tag">
+          <span class="status-pip online" id="pip-ready-count" aria-hidden="true"></span>
+          <span>INVENTORY: <strong id="lbl-ready-count">CHECKING...</strong></span>
+        </div>
+        <div class="telemetry-tag">
+          <span class="status-pip standby" id="pip-kiwix" aria-hidden="true"></span>
+          <span>KIWIX: <strong id="lbl-kiwix">CHECKING (:8080)</strong></span>
+        </div>
+        <div class="telemetry-tag">
+          <span class="status-pip standby" id="pip-ai" aria-hidden="true"></span>
+          <span>AI ENGINE: <strong id="lbl-ai">CHECKING (:8081)</strong></span>
+        </div>
+        <div class="telemetry-tag">
+          <span class="status-pip standby" id="pip-voice" aria-hidden="true"></span>
+          <span>VOICE: <strong id="lbl-voice">CHECKING...</strong></span>
+        </div>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Display power mode">
+        <button type="button" class="theme-btn" data-theme="tactical" aria-pressed="true">Tactical</button>
+        <button type="button" class="theme-btn" data-theme="oled" aria-pressed="false">OLED</button>
+        <button type="button" class="theme-btn" data-theme="night" aria-pressed="false">Night</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="safetyBanner" class="safety-banner" role="region" aria-label="Safety Disclaimer">
+    <span><strong>⚠️ SAFETY &amp; MEDICAL DISCLAIMER:</strong> Informational reference only — not a substitute for emergency services, professional medical care, or certified training. Call emergency services whenever reachable. Local AI output can be wrong or incomplete.</span>
+    <button type="button" id="btnDismissSafetyBanner" class="btn-mini" aria-label="Dismiss safety banner for this session">Dismiss</button>
+  </div>
+
+  <div id="lanBanner" class="lan-banner" role="region" aria-label="Household LAN Mode Warning" hidden>
+    <span><strong>⚠️ HOUSEHOLD LAN MODE ACTIVE:</strong> Anyone on this Wi-Fi or phone hotspot can browse manuals, use local AI/voice, and view saved triage photos and cases. Use only on a trusted private hotspot.</span>
+  </div>
+
+  <div class="control-deck">
+    <div class="search-wrapper">
+      <svg class="search-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <label for="filterInput" class="visually-hidden">Search manuals, encyclopedias, playbooks, or ask AI</label>
+      <input type="text" id="filterInput" placeholder="Search PDF pages, playbooks, Kiwix, or ask AI...">
+      <button type="button" id="btnSearchSubmit" class="btn-search-submit" onclick="AEGIS.handleSearchSubmit()">
+        <span>ASK AI</span>
+        <kbd>↵</kbd>
+      </button>
+    </div>
+
+    <div class="quick-launchers">
+      <button type="button" onclick="AEGIS.openPlaybooksModal()" class="launcher-btn danger">🚨 30s Playbooks</button>
+      <button type="button" onclick="document.getElementById('calculatorsDialog').showModal()" class="launcher-btn amber">🧮 Calculators</button>
+      <button type="button" onclick="AEGIS.openTriageModal()" class="launcher-btn danger">🔬 Field Triage</button>
+      <button type="button" onclick="AEGIS.openCasesModal()" class="launcher-btn">🗂️ Cases &amp; Notes</button>
+      <button type="button" onclick="AEGIS.openAiSettingsModal()" class="launcher-btn">⚙️ AI &amp; Voice</button>
+      <a href="http://127.0.0.1:8080" target="_blank" rel="noopener noreferrer" class="launcher-btn primary">📖 Kiwix (:8080)</a>
+      <a href="http://127.0.0.1:8081" target="_blank" rel="noopener noreferrer" class="launcher-btn">🤖 AI WebUI (:8081)</a>
+      <a href="./archives/library/" target="_blank" rel="noopener noreferrer" class="launcher-btn">📁 Raw Library</a>
+    </div>
+  </div>
+
+  <nav class="filter-deck" id="filterDeck" aria-label="Module categories">
+    <button type="button" class="chip-btn active" data-cat="all" onclick="AEGIS.selectFilter('all', this)">ALL <span class="chip-count" id="count-all"></span></button>
+    <button type="button" class="chip-btn" data-cat="ai" onclick="AEGIS.selectFilter('ai', this)">LOCAL AI <span class="chip-count" id="count-ai"></span></button>
+    <button type="button" class="chip-btn" data-cat="enc" onclick="AEGIS.selectFilter('enc', this)">ENCYCLOPEDIAS <span class="chip-count" id="count-enc"></span></button>
+    <button type="button" class="chip-btn" data-cat="med" onclick="AEGIS.selectFilter('med', this)">MEDICAL <span class="chip-count" id="count-med"></span></button>
+    <button type="button" class="chip-btn" data-cat="agri" onclick="AEGIS.selectFilter('agri', this)">AGRICULTURE <span class="chip-count" id="count-agri"></span></button>
+    <button type="button" class="chip-btn" data-cat="energy" onclick="AEGIS.selectFilter('energy', this)">ENERGY <span class="chip-count" id="count-energy"></span></button>
+    <button type="button" class="chip-btn" data-cat="bush" onclick="AEGIS.selectFilter('bush', this)">BUSHCRAFT <span class="chip-count" id="count-bush"></span></button>
+    <button type="button" class="chip-btn" data-cat="mech" onclick="AEGIS.selectFilter('mech', this)">MECHANICS <span class="chip-count" id="count-mech"></span></button>
+    <button type="button" class="chip-btn" data-cat="food" onclick="AEGIS.selectFilter('food', this)">FOOD <span class="chip-count" id="count-food"></span></button>
+    <button type="button" class="chip-btn" data-cat="shelter" onclick="AEGIS.selectFilter('shelter', this)">SHELTER <span class="chip-count" id="count-shelter"></span></button>
+    <button type="button" class="chip-btn" data-cat="edu" onclick="AEGIS.selectFilter('edu', this)">SCIENCES <span class="chip-count" id="count-edu"></span></button>
+    <button type="button" class="chip-btn" data-cat="tools" onclick="AEGIS.selectFilter('tools', this)">PC TOOLS <span class="chip-count" id="count-tools"></span></button>
+    <button type="button" class="chip-btn toggle-ready" id="btnToggleReady" onclick="AEGIS.toggleReadyOnly()">⚡ READY ONLY</button>
+    <button type="button" class="chip-btn" id="btnToggleSaved" onclick="AEGIS.toggleSavedOnly()">★ SAVED (0)</button>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <div class="catalog-stream" id="catalogStream"></div>
+
+    <aside class="ai-station" aria-label="Offline AI Reasoning Terminal">
+      <div class="ai-station-header">
+        <div class="ai-header-title">
+          <span class="ai-status-pulse" aria-hidden="true"></span>
+          OFFLINE REASONING CORE
+        </div>
+        <div class="ai-header-controls">
+          <label for="aiModel" class="visually-hidden">Select AI Model</label>
+          <select class="model-selector-select" id="aiModel">
+            <option value="qwen2.5-7b">Qwen-2.5 7B (Logic)</option>
+            <option value="qwen2.5-3b">Qwen-2.5 3B (Low RAM)</option>
+          </select>
+          <button type="button" id="btnNewChat" class="btn-mini">New Chat</button>
+        </div>
+      </div>
+
+      <div class="inline-disclaimer" id="aiDisclaimerStrip">
+        ⚠️ Informational only — call emergency services when reachable. AI answers can be wrong; verify against linked manuals.
+      </div>
+
+      <div class="chat-display" id="chatDisplay">
+        <div class="chat-bubble assistant">
+          <strong>AEGIS Tactical AI Co-Pilot [Air-Gapped]</strong><br>
+          Connected to local inference runtime on <code>127.0.0.1:8081</code>. Enable <strong>RAG Manual Grounding</strong> below to cite exact pages from your local PDF library.
+        </div>
+      </div>
+
+      <div class="chat-input-deck">
+        <div class="input-row">
+          <label for="aiPrompt" class="visually-hidden">Ask offline AI</label>
+          <textarea id="aiPrompt" placeholder="Ask offline AI for medical triage, solar math, water treatment..." onkeydown="AEGIS.handleChatKey(event)"></textarea>
+          <button type="button" id="btnSendChat" class="btn-submit-chat" onclick="AEGIS.submitAIPrompt()">SEND</button>
+          <button type="button" id="btnStopChat" class="btn-stop-chat" hidden>STOP</button>
+        </div>
+        <div class="ai-telemetry-row">
+          <label class="rag-toggle" for="chkRagGrounding">
+            <input type="checkbox" id="chkRagGrounding" checked>
+            <span>📚 RAG Manual Grounding</span>
+          </label>
+          <span id="aiSpeed">0.0 t/s</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Native Modal: Pending / Local Tool Guidance -->
+  <dialog id="pendingDialog" closedby="any" aria-labelledby="modalTitle">
+    <div class="modal-top">
+      <h1 id="modalTitle">⚠️ Asset Pending Download</h1>
+      <button type="button" class="modal-x" onclick="document.getElementById('pendingDialog').close()" aria-label="Close dialog">&times;</button>
+    </div>
+    <div class="modal-content">
+      <p id="modalDesc"></p>
+      <div class="modal-meta-grid">
+        <div><strong>Target Path:</strong> <code id="modalPath">archives/...</code></div>
+        <div><strong>Footprint:</strong> <span id="modalSize">0 MB</span></div>
+      </div>
+      <div id="modalDirectDownloadContainer" hidden>
+        <a id="btnModalDirectDownload" href="#" target="_blank" rel="noopener noreferrer" class="launcher-btn primary">📥 Download Source Archive</a>
+      </div>
+      <div class="modal-instructions">
+        <h3>Drive Acquisition / Launch Notes</h3>
+        <ol>
+          <li>For missing downloads (online prep), run <code>UPDATE_ALL_MODULES.bat</code> or place the file at the target path above.</li>
+          <li>For <code>.exe</code> portable tools, double-click the binary directly in File Explorer at the target path.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-modal-close" autofocus onclick="document.getElementById('pendingDialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: 30-Second Emergency Playbooks -->
+  <dialog id="playbooksDialog" class="dialog-wide" closedby="any" aria-labelledby="playbooksTitle">
+    <div class="modal-top triage-top">
+      <div>
+        <h1 id="playbooksTitle">🚨 30-SECOND EMERGENCY PLAYBOOKS</h1>
+        <p class="modal-sub">INSTANT-LOAD LIFE-SAFETY CHECKLISTS &amp; DECISION TREES (PERSISTED OFFLINE)</p>
+      </div>
+      <button type="button" class="modal-x" onclick="document.getElementById('playbooksDialog').close()" aria-label="Close playbooks">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="playbook-shell">
+        <div class="playbook-nav" id="playbookNav"></div>
+        <div id="playbookDetail"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-sub">Checklist states save automatically to local browser storage.</span>
+      <button type="button" class="btn-modal-close" autofocus onclick="document.getElementById('playbooksDialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Offline Survival Calculators -->
+  <dialog id="calculatorsDialog" class="dialog-wide" closedby="any" aria-labelledby="calculatorsTitle">
+    <div class="modal-top">
+      <div>
+        <h1 id="calculatorsTitle">🧮 OFFLINE SURVIVAL &amp; ENGINEERING CALCULATORS</h1>
+        <p class="modal-sub">ZERO-DEPENDENCY DETERMINISTIC FORMULAS FOR WATER, ORS, SOLAR, RF &amp; CANNING</p>
+      </div>
+      <button type="button" class="modal-x" onclick="document.getElementById('calculatorsDialog').close()" aria-label="Close calculators">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="calc-grid">
+        <section class="calc-card">
+          <h2>💧 Water Chlorination</h2>
+          <div class="calc-field">
+            <label for="calcWaterVol">Water Volume</label>
+            <input id="calcWaterVol" type="number" min="0.1" step="0.5" value="4">
+          </div>
+          <div class="calc-field">
+            <label for="calcWaterUnit">Unit</label>
+            <select id="calcWaterUnit">
+              <option value="L">Liters (L)</option>
+              <option value="gal" selected>US Gallons (gal)</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="calcBleachPct">Plain Bleach Concentration (% NaOCl)</label>
+            <select id="calcBleachPct">
+              <option value="5.25">5.25%</option>
+              <option value="6" selected>6.0%</option>
+              <option value="8.25">8.25%</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="calcWaterClarity">Water Clarity</label>
+            <select id="calcWaterClarity">
+              <option value="clear" selected>Clear (filtered)</option>
+              <option value="cloudy">Cloudy / Turbid (pre-filter first)</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="calcWaterTemp">Water Temperature</label>
+            <select id="calcWaterTemp">
+              <option value="normal" selected>Normal (&gt;= 10°C / 50°F — 30 min wait)</option>
+              <option value="cold">Cold (&lt; 10°C / 50°F — 60 min wait)</option>
+            </select>
+          </div>
+          <div class="calc-output" id="outChlorine"></div>
+        </section>
+
+        <section class="calc-card">
+          <h2>🥤 WHO ORS Rehydration</h2>
+          <div class="calc-field">
+            <label for="calcOrsLiters">Clean Water (Liters)</label>
+            <input id="calcOrsLiters" type="number" min="0.25" step="0.25" value="1">
+          </div>
+          <div class="calc-output" id="outORS"></div>
+        </section>
+
+        <section class="calc-card">
+          <h2>☀️ Off-Grid Solar &amp; Battery</h2>
+          <div class="calc-field">
+            <label for="calcSolarWh">Daily Load (Wh/day)</label>
+            <input id="calcSolarWh" type="number" min="50" step="50" value="1200">
+          </div>
+          <div class="calc-field">
+            <label for="calcSunHrs">Peak Sun Hours / Day</label>
+            <input id="calcSunHrs" type="number" min="1" max="12" step="0.5" value="4">
+          </div>
+          <div class="calc-field">
+            <label for="calcAutonomyDays">Days of Autonomy (no sun)</label>
+            <input id="calcAutonomyDays" type="number" min="1" max="14" step="1" value="2">
+          </div>
+          <div class="calc-field">
+            <label for="calcSysV">System Voltage</label>
+            <select id="calcSysV">
+              <option value="12" selected>12V DC</option>
+              <option value="24">24V DC</option>
+              <option value="48">48V DC</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="calcBatChem">Battery Chemistry</label>
+            <select id="calcBatChem">
+              <option value="lifepo4" selected>LiFePO4 (80% DoD)</option>
+              <option value="lead">Lead-Acid / AGM (50% DoD)</option>
+            </select>
+          </div>
+          <div class="calc-output" id="outSolar"></div>
+        </section>
+
+        <section class="calc-card">
+          <h2>📻 Half-Wave Dipole Antenna</h2>
+          <div class="calc-field">
+            <label for="calcRfMhz">Target Frequency (MHz)</label>
+            <input id="calcRfMhz" type="number" min="1" step="0.05" value="7.25">
+          </div>
+          <div class="calc-output" id="outDipole"></div>
+        </section>
+
+        <section class="calc-card">
+          <h2>🥫 Altitude Boiling &amp; Canning</h2>
+          <div class="calc-field">
+            <label for="calcAltFt">Elevation (Feet above sea level)</label>
+            <input id="calcAltFt" type="number" min="0" step="500" value="1000">
+          </div>
+          <div class="calc-output" id="outCanning"></div>
+        </section>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-modal-close" autofocus onclick="document.getElementById('calculatorsDialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Field Triage & Visual Diagnostics -->
+  <dialog id="triageDialog" class="dialog-wide" closedby="any" aria-labelledby="triageTitle">
+    <div class="modal-top triage-top">
+      <div>
+        <h1 id="triageTitle">🔬 FIELD TRIAGE &amp; VISUAL DIAGNOSTICS</h1>
+        <p class="modal-sub">PLANT PATHOLOGY // WOUND INFECTIONS // FORAGING TOXICITY // HARDWARE FAILURE</p>
+      </div>
+      <button type="button" class="modal-x" onclick="AEGIS.closeTriageModal()" aria-label="Close triage">&times;</button>
+    </div>
+
+    <div class="modal-content">
+      <div class="inline-disclaimer">
+        ⚠️ Field triage is informational only — not medical advice. Call emergency services when reachable. Local AI can make errors.
+      </div>
+
+      <div class="triage-tabs">
+        <button type="button" class="triage-tab active" onclick="AEGIS.setTriageCategory('identify', this)">🔍 Identify Specimen</button>
+        <button type="button" class="triage-tab" onclick="AEGIS.setTriageCategory('plant', this)">🌿 Crop Pathology</button>
+        <button type="button" class="triage-tab" onclick="AEGIS.setTriageCategory('insect', this)">🦗 Insect &amp; Pest</button>
+        <button type="button" class="triage-tab" onclick="AEGIS.setTriageCategory('medical', this)">🩺 Wound Triage</button>
+        <button type="button" class="triage-tab" onclick="AEGIS.setTriageCategory('foraging', this)">🍄 Wild Foraging</button>
+        <button type="button" class="triage-tab" onclick="AEGIS.setTriageCategory('mechanical', this)">⚙️ Mechanical</button>
+      </div>
+
+      <div class="triage-grid">
+        <div>
+          <div id="triageDropZone" class="triage-dropzone" onclick="document.getElementById('triageFileInput').click()" ondragover="AEGIS.handleTriageDragOver(event)" ondrop="AEGIS.handleTriageDrop(event)">
+            <input type="file" id="triageFileInput" accept="image/*" hidden onchange="AEGIS.handleTriageFileSelect(event)">
+            <input type="file" id="triageCameraInput" accept="image/*" capture="environment" hidden onchange="AEGIS.handleTriageFileSelect(event)">
+            <div id="dropZonePrompt">
+              <p><strong>📷 DROP PHOTO OR CLICK TO BROWSE</strong></p>
+              <p class="modal-sub">Supports JPG, PNG, WEBP</p>
+              <div style="display:flex; gap:0.45rem; justify-content:center; flex-wrap:wrap; margin-top:0.45rem;">
+                <button type="button" class="btn-mini" onclick="event.stopPropagation(); AEGIS.startWebcam()">📷 Live Webcam</button>
+                <button type="button" class="btn-mini" onclick="event.stopPropagation(); document.getElementById('triageCameraInput').click()">📁 Camera / File</button>
+              </div>
+            </div>
+            <div id="triageWebcamContainer" class="webcam-box" hidden onclick="event.stopPropagation()">
+              <video id="triageWebcamVideo" class="webcam-video" autoplay playsinline muted></video>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button type="button" class="launcher-btn primary" onclick="AEGIS.captureWebcamFrame()">📸 Snap Photo</button>
+                <button type="button" class="btn-mini" onclick="AEGIS.switchWebcam()">🔄 Flip</button>
+                <button type="button" class="btn-mini" onclick="AEGIS.stopWebcam()">✕ Cancel</button>
+              </div>
+            </div>
+            <div id="triagePreviewContainer" hidden>
+              <img id="triageImgPreview" src="" alt="Triage specimen preview" style="max-height:180px; max-width:100%; border-radius:4px;">
+              <div id="triagePreviewMeta" class="modal-sub"></div>
+              <button type="button" class="btn-mini" onclick="event.stopPropagation(); AEGIS.clearTriagePhoto()">✕ Remove</button>
+            </div>
+          </div>
+
+          <p class="modal-sub" style="margin-top:0.75rem;">SELECT OBSERVED SYMPTOMS:</p>
+          <div id="triageSymptomTags" class="symptom-tag-container"></div>
+
+          <label for="triageNotes" class="modal-sub" style="display:block; margin-top:0.75rem;">FIELD CONTEXT &amp; PROGRESSION:</label>
+          <textarea id="triageNotes" class="triage-textarea" placeholder="Describe leaf location, wound age, fever, soil moisture, or engine symptoms..."></textarea>
+
+          <div class="vision-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <span>VISION AI ENGINE: <strong>100% AIR-GAPPED LOCAL</strong> (<code>⚙️ AI &amp; Voice</code>)</span>
+            </div>
+            <label class="rag-toggle" for="chkDisableForagingAI" style="margin-top:0.45rem;">
+              <input type="checkbox" id="chkDisableForagingAI">
+              <span>Disable AI visual notes on Wild Foraging tab (manual verification only)</span>
+            </label>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+            <button type="button" id="btnTriageDiagnose" class="btn-triage-diagnose" onclick="AEGIS.runTriageDiagnosis()">⚡ RUN DIAGNOSTIC ANALYSIS</button>
+            <button type="button" class="btn-triage-save" onclick="AEGIS.saveTriageCase(false)">💾 SAVE LOG</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="reference-grounding-box">
+            <strong>📚 GROUNDED REFERENCE MANUALS ON DISK:</strong>
+            <div id="triageReferenceLinks" class="reference-links-list"></div>
+          </div>
+          <div id="triageOutputCard" class="triage-output-card">
+            <p class="modal-sub">Upload a photo or select symptoms, then run diagnostic analysis.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="modal-sub">AEGIS FIELD TRIAGE // AIR-GAPPED INFERENCE</span>
+      <button type="button" class="btn-modal-close" autofocus onclick="AEGIS.closeTriageModal()">Close Station</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Saved Triage Cases & Offline Field Notes -->
+  <dialog id="casesDialog" class="dialog-wide" closedby="any" aria-labelledby="casesTitle">
+    <div class="modal-top">
+      <div>
+        <h1 id="casesTitle">🗂️ SAVED TRIAGE CASES &amp; FIELD NOTEBOOK</h1>
+        <p class="modal-sub">DISK LOGS (/api/triage/cases) + PERSISTENT OFFLINE BROWSER STORAGE</p>
+      </div>
+      <button type="button" class="modal-x" onclick="document.getElementById('casesDialog').close()" aria-label="Close cases dialog">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="cases-split">
+        <section>
+          <h2 style="font-size:0.85rem; margin-bottom:0.5rem;">Recorded Triage Cases</h2>
+          <div id="savedCasesList"></div>
+        </section>
+        <section>
+          <h2 style="font-size:0.85rem; margin-bottom:0.5rem;">Offline Field Notebook</h2>
+          <label for="fieldNotesTextarea" class="visually-hidden">Field notes</label>
+          <textarea id="fieldNotesTextarea" class="field-notes-area" placeholder="Record water test logs, patient vitals, radio check-in times, crop observations..."></textarea>
+          <p id="fieldNotesStatus" class="modal-sub" style="margin-top:0.35rem;">Auto-saved locally in browser storage.</p>
+        </section>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-modal-close" autofocus onclick="document.getElementById('casesDialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Hands-Free Procedure Voice Guide -->
+  <dialog id="voiceGuideDialog" class="dialog-wide voice-dialog" closedby="any" aria-labelledby="voiceGuideTitle">
+    <div class="modal-top triage-top">
+      <div>
+        <h1 id="voiceGuideTitle">🔊 HANDS-FREE PROCEDURE GUIDE</h1>
+        <p class="modal-sub"><span id="vgStepCounter">STEP 1 OF 1</span> // <span id="vgEngineBadge">ENGINE: AUTO</span> // KEYS: SPACE PAUSE · R REPEAT · ←/→ STEP</p>
+      </div>
+      <button type="button" class="modal-x" onclick="AEGIS.voiceGuide.stopAndClose()" aria-label="Close voice guide">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="inline-disclaimer" style="margin-bottom:0.65rem;">
+        ⚠️ Voice Guide reads local reference or AI text — confirm critical doses/actions directly in emergency manuals when possible.
+      </div>
+      <div class="vg-progress-track">
+        <div id="vgProgressBar" class="vg-progress-bar"></div>
+      </div>
+      <div id="vgStepCard" class="vg-step-card">
+        <div id="vgStepBadge" class="vg-step-badge">STEP 1</div>
+        <div id="vgStepText" class="vg-step-text">Standing by...</div>
+      </div>
+      <div class="vg-controls-row">
+        <button type="button" id="vgPrevBtn" class="vg-btn" onclick="AEGIS.voiceGuide.prev()">⏮ Previous</button>
+        <button type="button" id="vgPlayPauseBtn" class="vg-btn primary" autofocus onclick="AEGIS.voiceGuide.togglePlayPause()">⏸ Pause</button>
+        <button type="button" class="vg-btn" onclick="AEGIS.voiceGuide.repeat()">🔁 Repeat</button>
+        <button type="button" id="vgNextBtn" class="vg-btn" onclick="AEGIS.voiceGuide.next()">Next ⏭</button>
+      </div>
+      <div class="vg-settings-row">
+        <div class="calc-field">
+          <label for="vgVoiceSelect">Neural Voice</label>
+          <select id="vgVoiceSelect"></select>
+        </div>
+        <div class="calc-field">
+          <label for="vgSpeedSelect">Speech Speed</label>
+          <select id="vgSpeedSelect">
+            <option value="0.8">0.8x (Deliberate)</option>
+            <option value="1" selected>1.0x (Normal)</option>
+            <option value="1.2">1.2x (Brisk)</option>
+            <option value="1.4">1.4x (Rapid)</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="vgEngineSelect">TTS Engine</label>
+          <select id="vgEngineSelect">
+            <option value="auto" selected>Auto (Kokoro → Piper → OS)</option>
+            <option value="kokoro">Kokoro-82M (Neural)</option>
+            <option value="piper">Piper (Fast CPU)</option>
+            <option value="browser">Browser OS Speech</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="vgAutoSelect">Auto-Advance Delay</label>
+          <select id="vgAutoSelect">
+            <option value="0">Manual Wait</option>
+            <option value="3" selected>3 Seconds</option>
+            <option value="6">6 Seconds</option>
+            <option value="10">10 Seconds</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-sub">Screen Wake Lock active while guide is open.</span>
+      <button type="button" class="btn-modal-close" onclick="AEGIS.voiceGuide.stopAndClose()">Stop &amp; Close</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Local AI & Voice Settings -->
+  <dialog id="aiSettingsDialog" closedby="any" aria-labelledby="aiSettingsTitle">
+    <div class="modal-top">
+      <div>
+        <h1 id="aiSettingsTitle">⚙️ LOCAL AI &amp; VOICE SETTINGS</h1>
+        <p class="modal-sub">OPENAI-COMPATIBLE ENDPOINT &amp; OFFLINE NEURAL TTS</p>
+      </div>
+      <button type="button" class="modal-x" onclick="document.getElementById('aiSettingsDialog').close()" aria-label="Close settings">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="preset-row">
+        <button type="button" class="btn-mini" onclick="AEGIS.applyAiPreset('aegis', 'http://127.0.0.1:8081')">AEGIS (:8081)</button>
+        <button type="button" class="btn-mini" onclick="AEGIS.applyAiPreset('lmstudio', 'http://127.0.0.1:1234')">LM Studio (:1234)</button>
+        <button type="button" class="btn-mini" onclick="AEGIS.applyAiPreset('ollama', 'http://127.0.0.1:11434')">Ollama (:11434)</button>
+      </div>
+      <div class="calc-field" style="margin-bottom:0.8rem;">
+        <label for="aiEndpointInput">Local OpenAI-Compatible Base URL</label>
+        <input id="aiEndpointInput" type="url" placeholder="http://127.0.0.1:8081">
+      </div>
+      <div class="vg-settings-row" style="margin-top:0.5rem;">
+        <div class="calc-field">
+          <label for="settingsVoiceSelect">Default Voice</label>
+          <select id="settingsVoiceSelect" onchange="AEGIS.saveVoiceFromSettings()"></select>
+        </div>
+        <div class="calc-field">
+          <label for="settingsSpeedSelect">Default Speed</label>
+          <select id="settingsSpeedSelect" onchange="AEGIS.saveVoiceFromSettings()">
+            <option value="0.8">0.8x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.4">1.4x</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="settingsEngineSelect">Voice Engine</label>
+          <select id="settingsEngineSelect" onchange="AEGIS.saveVoiceFromSettings()">
+            <option value="auto" selected>Auto (Kokoro → Piper → OS)</option>
+            <option value="kokoro">Kokoro-82M</option>
+            <option value="piper">Piper CPU</option>
+            <option value="browser">Browser OS</option>
+          </select>
+        </div>
+      </div>
+      <div id="aiSettingsStatus" class="calc-output" style="margin-top:0.9rem;">Ready to probe local runtime.</div>
+    </div>
+    <div class="modal-foot">
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button type="button" class="launcher-btn primary" onclick="AEGIS.refreshAiSettingsStatus()">🔌 Test &amp; Refresh Models</button>
+        <button type="button" class="launcher-btn" onclick="AEGIS.testVoiceFromSettings()">🔊 Test Voice</button>
+      </div>
+      <button type="button" class="btn-modal-close" autofocus onclick="document.getElementById('aiSettingsDialog').close()">Done</button>
+    </div>
+  </dialog>
+
+  <footer>
+    <div>AIR-GAPPED COLD STORAGE // MULTI-OS EXFAT COMPATIBLE // SHA-256 VERIFIED</div>
+    <div class="footer-links">
+      <button type="button" id="btnShowSafetyBanner" class="btn-mini">⚠️ Safety Notice</button>
+      <a href="./PLAYBOOKS_OFFLINE.html" target="_blank" rel="noopener noreferrer">Static Break-Glass Playbooks</a>
+      <a href="http://127.0.0.1:8080" target="_blank" rel="noopener noreferrer">Kiwix Portal</a>
+      <a href="http://127.0.0.1:8081" target="_blank" rel="noopener noreferrer">Llama Server</a>
+      <a href="./archives/checksums.sha256" target="_blank" rel="noopener noreferrer">Integrity Manifest</a>
+    </div>
+  </footer>
+
+  <!-- Native Modal: First-Run Safety & Medical Disclaimer (A2) -->
+  <dialog id="disclaimerDialog" aria-labelledby="disclaimerTitle">
+    <div class="modal-top triage-top">
+      <div>
+        <h1 id="disclaimerTitle">⚠️ IMPORTANT SAFETY &amp; MEDICAL NOTICE</h1>
+        <p class="modal-sub">READ BEFORE USING AEGIS FIELD GUIDES OR LOCAL AI</p>
+      </div>
+    </div>
+    <div class="modal-content">
+      <div class="playbook-warning">
+        <strong>INFORMATIONAL REFERENCE ONLY:</strong> AEGIS is an offline archival library and local AI assistant. It is <strong>NOT</strong> a substitute for professional medical care, emergency responders, licensed tradespeople, or formal training.
+      </div>
+      <ul style="margin:0.75rem 0 0 1.25rem; display:flex; flex-direction:column; gap:0.45rem;">
+        <li><strong>Call emergency services first</strong> whenever phone, radio, or local responders can be reached.</li>
+        <li><strong>AI output can be wrong or hallucinated.</strong> Always verify critical medical, water purification, electrical, or chemical steps against cited PDF manuals.</li>
+        <li><strong>Never eat wild plants or mushrooms</strong> based on AI or photo analysis; deadly species closely resemble edible ones.</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-sub">Saved locally to browser storage once acknowledged.</span>
+      <button type="button" id="btnAckDisclaimer" class="btn-modal-close" autofocus>I Understand — Continue Offline</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS // Static Break-Glass Emergency Playbooks (Zero-JS)</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      background: #080b0f;
+      color: #e6edf3;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.55;
+      max-width: 980px;
+      margin-inline: auto;
+    }
+    header {
+      border-bottom: 2px solid #00ff9d;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.35rem; color: #00ff9d; }
+    .sub { font-family: monospace; font-size: 0.85rem; color: #9eb0c8; }
+    .disclaimer {
+      background: rgba(251, 191, 36, 0.14);
+      border: 2px solid #fbbf24;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    nav a {
+      background: #0f141c;
+      border: 1px solid #232e3f;
+      color: #38bdf8;
+      padding: 0.45rem 0.75rem;
+      border-radius: 5px;
+      text-decoration: none;
+      font-family: monospace;
+      font-size: 0.82rem;
+    }
+    section {
+      background: #0f141c;
+      border: 1px solid #232e3f;
+      border-left: 4px solid #00ff9d;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+    section.critical { border-left-color: #f87171; }
+    h2 { margin: 0 0 0.35rem; font-size: 1.12rem; color: #38bdf8; }
+    .warn {
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid #f87171;
+      border-radius: 5px;
+      padding: 0.65rem 0.85rem;
+      margin: 0.6rem 0;
+    }
+    ol { padding-left: 1.35rem; margin: 0.6rem 0; }
+    li { margin-bottom: 0.45rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid #232e3f;
+      padding: 0.4rem 0.6rem;
+      text-align: left;
+    }
+    th { background: #151c27; color: #00ff9d; }
+    .meta { font-family: monospace; font-size: 0.78rem; color: #9eb0c8; margin-top: 0.75rem; }
+    a { color: #00ff9d; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AEGIS // STATIC BREAK-GLASS EMERGENCY PLAYBOOKS</h1>
+    <div class="sub">ZERO-JAVASCRIPT STANDALONE FILE:// FALLBACK · WORKS WITHOUT LOCAL SERVER OR AI</div>
+  </header>
+
+  <div class="disclaimer">
+    <strong>SAFETY &amp; MEDICAL DISCLAIMER:</strong> Informational reference only — NOT a substitute for emergency services, professional medical care, or certified training. Call emergency services first whenever phone, radio, or responders are reachable. <a href="./index.html">Return to full AEGIS Portal</a>
+  </div>
+
+  <nav aria-label="Playbook index">
+    <a href="#march">1. MARCH Trauma</a>
+    <a href="#ors">2. Field ORS</a>
+    <a href="#water">3. Water Chlorination</a>
+    <a href="#hypothermia">4. Hypothermia</a>
+    <a href="#wounds">5. Wound Care</a>
+    <a href="#power">6. Generator &amp; RF</a>
+  </nav>
+
+  <section id="march" class="critical">
+    <h2>1. Massive Hemorrhage &amp; Trauma (MARCH)</h2>
+    <div class="warn"><strong>SAFETY CRITICAL:</strong> STOP ARTERIAL BLEEDING FIRST. Apply a windlass tourniquet 2–3 inches ABOVE the wound (never over a joint) and tighten until bright red bleeding stops and the distal pulse is gone.</div>
+    <ol>
+      <li><strong>M — Massive Hemorrhage:</strong> Apply direct heavy pressure or windlass tourniquet high &amp; tight above bleeding limb. If bleeding continues or a distal pulse remains, tighten further or apply a second tourniquet side-by-side with the first. Do NOT loosen a working tourniquet; clearly mark the application time.</li>
+      <li><strong>M — Wound Packing:</strong> For junctional wounds (groin/axilla/neck), pack gauze tightly into the wound cavity and hold continuous firm pressure for 3+ minutes.</li>
+      <li><strong>A — Airway:</strong> Clear blood/debris; perform jaw-thrust (if spine injury suspected) or head-tilt chin-lift; place unconscious breathing casualty in recovery position.</li>
+      <li><strong>R — Respiration:</strong> Expose chest; seal any open/sucking chest wound immediately with an occlusive/vented chest seal during full exhalation.</li>
+      <li><strong>C — Circulation:</strong> Treat for hemorrhagic shock: keep casualty lying flat, control all external bleeding, prevent heat loss, and monitor mental status and radial pulse.</li>
+      <li><strong>H — Hypothermia Prevention:</strong> Insulate casualty from ground and wrap in dry blankets/tarp.</li>
+    </ol>
+    <div class="meta">Sources: <a href="./archives/library/medical/Emergency_War_Surgery_Manual.pdf#page=543">Emergency War Surgery Manual (pp. 540, 543–544)</a> | <a href="./archives/library/medical/US_Army_First_Aid_FM_4-25.11.pdf#page=45">FM 4-25.11</a> · Reviewed 2026-12-04 (Pending clinician review)</div>
+  </section>
+
+  <section id="ors">
+    <h2>2. Severe Dehydration &amp; Field ORS (WHO Home Mix)</h2>
+    <div class="warn"><strong>SAFETY CRITICAL:</strong> NEVER double salt — hypertonic salt causes fatal dehydration/seizures. ORS must taste no saltier than tears. Do NOT give honey to infants under 1 year (botulism risk).</div>
+    <ol>
+      <li>Purify <strong>1 Liter</strong> (about 4.25 cups) of clean water first (boil 1 min, or 3 min above 6,500 ft).</li>
+      <li>Dissolve <strong>6 level teaspoons (25.2 g)</strong> white sugar into the clean water.</li>
+      <li>Dissolve <strong>1/2 level teaspoon (2.9 g)</strong> table salt completely until clear.</li>
+      <li>Administer in small sips every 5 minutes (if vomiting, pause 10 min then resume tiny sips). Continue breastmilk/formula for infants.</li>
+      <li><strong>Red Flags:</strong> Seek urgent medical care if unable to keep fluids down, sunken eyes, no urine for 8+ hours, bloody stool, high fever, or severe lethargy. Discard mixed ORS after 24h (12h in heat).</li>
+    </ol>
+    <div class="meta">Source: <a href="./archives/library/medical/Where_There_Is_No_Doctor.pdf#page=199">Where There Is No Doctor (Werner, p. 199)</a> · Reviewed 2026-12-04 (Pending clinician review)</div>
+  </section>
+
+  <section id="water">
+    <h2>3. Emergency Water Purification &amp; EPA/CDC Chlorination</h2>
+    <div class="warn"><strong>SAFETY CRITICAL:</strong> Use unscented plain Sodium Hypochlorite (NaOCl) ONLY (no splashless/thickened/scented additives). Bleach loses potency with age. Chlorine does NOT reliably kill <em>Cryptosporidium</em>; pre-filter cloudy water and boil whenever possible. Assumes 0.05 mL/drop (droppers vary).</div>
+    <table>
+      <thead>
+        <tr><th>6% Unscented Plain Bleach</th><th>Clear Water (Pre-Filtered)</th><th>Cloudy / Turbid (Pre-Filter First)</th><th>Wait Time</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Per 1 Liter</td><td>2 drops (0.10 mL)</td><td>4 drops (0.20 mL)</td><td rowspan="2">30 min (60 min if cold &lt;10°C / 50°F)</td></tr>
+        <tr><td>Per 1 US Gallon (3.79 L)</td><td>8 drops (0.40 mL)</td><td>16 drops (0.80 mL)</td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li><strong>Boiling (Gold Standard):</strong> Rolling boil 1 full minute (3 minutes above 6,500 ft / 2,000 m).</li>
+      <li><strong>Latrine Setback:</strong> Dig trench/pit latrines at least 30 m (100 ft) downhill from wells, springs, or streams.</li>
+    </ol>
+    <div class="meta">Sources: EPA/CDC Emergency Disinfection | <a href="./archives/library/bushcraft/Emergency_Water_Purification.pdf#page=29">Emergency Water Purification Manual (p. 29)</a> · Reviewed 2026-12-04</div>
+  </section>
+
+  <section id="hypothermia" class="critical">
+    <h2>4. Hypothermia &amp; Austere Thermal Shelter</h2>
+    <div class="warn"><strong>SAFETY CRITICAL:</strong> Handle severely hypothermic casualties gently (no vigorous rubbing, no hot baths, no alcohol) to prevent fatal cardiac afterdrop.</div>
+    <ol>
+      <li>Move out of wind/wet and insulate from cold ground (foam pad, pine boughs, packs).</li>
+      <li>Replace wet clothes with dry wool/synthetic layers + hat + windproof outer layer.</li>
+      <li>Apply gentle warmth ONLY to core trunk (armpits, chest, neck, groin), never hands/feet directly.</li>
+      <li>Give warm sweet drinks only if fully alert and swallowing safely.</li>
+    </ol>
+    <div class="meta">Sources: <a href="./archives/library/medical/US_Army_First_Aid_FM_4-25.11.pdf#page=1">FM 4-25.11</a> | <a href="./archives/library/shelter/Earthbag_and_Cob_Architecture.pdf#page=1">Earthbag &amp; Cob Architecture</a> · Reviewed 2026-12-04 (Pending clinician review)</div>
+  </section>
+
+  <section id="wounds">
+    <h2>5. Wound Care, Cellulitis &amp; Infection Triage</h2>
+    <div class="warn"><strong>SAFETY CRITICAL:</strong> NEVER suture a dirty, animal-bite, puncture, or &gt;12-hour-old wound closed. Seek urgent care for fever &gt;38.5°C, red streaking, pus, or expanding redness.</div>
+    <ol>
+      <li>Irrigate copiously with 1–2 L boiled cooled water or isotonic saline (9 g salt per 1 L boiled water).</li>
+      <li>Remove visible dirt/splinters with clean tweezers; trace any skin redness border with pen and timestamp.</li>
+      <li>Pack deep/contaminated wounds loosely with clean saline-damp gauze (or medical-grade honey where available) and cover cleanly.</li>
+      <li>Elevate limb above heart level and change dressings every 12–24 hours (or sooner if soaked).</li>
+    </ol>
+    <div class="meta">Sources: <a href="./archives/library/medical/Where_There_Is_No_Doctor.pdf#page=1">Where There Is No Doctor</a> | <a href="./archives/library/medical/Emergency_War_Surgery_Manual.pdf#page=1">Emergency War Surgery Manual</a> · Reviewed 2026-12-04 (Pending clinician review)</div>
+  </section>
+
+  <section id="power">
+    <h2>6. Off-Grid Power Safety &amp; Emergency RF Comms</h2>
+    <div class="warn"><strong>SAFETY CRITICAL:</strong> Run generators at least 20 feet (6 m) outdoors downwind — NEVER indoors/garages/breezeways. Install and test a battery-powered CO alarm indoors. NEVER charge LiFePO4 batteries below 0°C (32°F).</div>
+    <ol>
+      <li><strong>Safe Generator Connection:</strong> Use a code-compliant manual transfer switch or listed breaker interlock installed by a qualified electrician — OR run heavy-gauge outdoor cords to critical appliances. NEVER back-feed a wall outlet or un-interlocked panel.</li>
+      <li><strong>DC Solar Safety:</strong> Fuse within 7 inches of battery positive terminal; verify cold-weather Voc stays below MPPT maximum voltage.</li>
+      <li><strong>NOAA Weather (Listen-Only):</strong> 162.400, 162.425, 162.450, 162.475, 162.500, 162.525, 162.550 MHz.</li>
+      <li><strong>VHF/UHF Simplex:</strong> 146.520 MHz (2m Ham), 446.000 MHz (70cm Ham), FRS/GMRS Ch. 1 (462.5625 MHz) &amp; Ch. 20 (462.6750 MHz). Note: listening needs no license; transmitting requires appropriate Ham/GMRS licensing unless immediate life-safety distress where permitted.</li>
+      <li><strong>HF NVIS (100–400 mi):</strong> 40m (7.240–7.290 MHz day) / 80m (3.850–3.990 MHz night); half-wave dipole ft = 468 / MHz.</li>
+    </ol>
+    <div class="meta">Sources: <a href="./archives/library/energy/Offgrid_Solar_PV_Design_Guide.pdf#page=1">Off-Grid Solar PV Design Guide</a> | <a href="./archives/library/mechanics/US_Army_Tactical_Radio_FM_24-18.pdf#page=1">FM 24-18 Tactical Radio</a> · Reviewed 2026-12-04</div>
+  </section>
+</body>
+</html>
