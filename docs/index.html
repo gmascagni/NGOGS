@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
-  <title>Noob's Guide to Off-Grid Survival — Snap a Photo. Solve It Offline.</title>
-  <meta name="description" content="Complete offline survival handbook with on-device photo diagnostics, hands-free voice guidance, and instant search across 17,000+ pages of verified field manuals.">
-  <meta property="og:title" content="Noob's Guide to Off-Grid Survival">
-  <meta property="og:description" content="Snap a photo to diagnose engine, solar, or wound issues offline—backed by 17,000+ searchable manual pages and hands-free voice instructions.">
+  <meta name="color-scheme" content="light dark">
+  <title>AEGIS — Offline Field Assistant &amp; Survival Handbook</title>
+  <meta name="description" content="Ask anything off the grid. AEGIS pairs a clean 3-pane offline AI assistant with 23 field playbooks, 17,000+ searchable manual pages, photo diagnostics, and a natural spoken voice guide.">
+  <meta property="og:title" content="AEGIS — Offline Field Assistant &amp; Survival Handbook">
+  <meta property="og:description" content="3-pane offline AI workbench, 23 categorized playbooks from medical trauma to solar, hydro, pulleys, root cellars, and hydroponics—zero signal required.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="./media/og-preview.jpg">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="./terrain-engine.js"></script>
   <script defer src="./app.js"></script>
 </head>
-<body>
+<body id="top">
   <a href="#main" class="skip-link visually-hidden">Skip to content</a>
 
   <!-- 1. Minimal Sticky Header -->
@@ -23,55 +22,56 @@
     <div class="container header-inner">
       <a href="#top" class="brand-link">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polygon points="12 5 15 12 12 10 9 12" fill="currentColor"></polygon>
-            <polygon points="12 19 15 12 12 14 9 12"></polygon>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
           </svg>
         </span>
-        <span>Noob's Guide</span>
+        <span class="brand-text">
+          <strong>AEGIS</strong>
+          <span class="brand-sub">Off-Grid Survival Guide</span>
+        </span>
       </a>
       <nav class="header-nav" aria-label="Primary navigation">
         <a href="#walkthrough">Walkthrough</a>
-        <a href="#tour">App Tour</a>
-        <a href="#live-demo">Photo Triage</a>
-        <a href="#features">Features</a>
-        <a href="#field-specs">Field Specs</a>
+        <a href="#tour">Screenshots</a>
+        <a href="#playbooks">Playbooks</a>
+        <a href="#live-demo">Interactive Demo</a>
+        <a href="#field-specs">Quick Reference</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <!-- 2. Split Cinema Hero with Live Topographic Contour Engine -->
+    <!-- 2. Split Cinema Hero -->
     <section id="walkthrough" class="hero-section">
-      <canvas id="terrainCanvas" class="terrain-backdrop" aria-hidden="true"></canvas>
       <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">100% OFFLINE · NO SIGNAL REQUIRED</span>
-          <h1 class="hero-title">Snap a Photo. <span class="accent">Solve It Off the Grid.</span></h1>
+        <div class="hero-copy">
+          <span class="eyebrow">100% OFFLINE · ZERO SIGNAL REQUIRED</span>
+          <h1 class="hero-title">Ask Anything. <span class="accent">Solve It Off the Grid.</span></h1>
           <p class="hero-lead">
-            The Noob's Guide to Off-Grid Survival pairs instant offline photo diagnostics with over 17,000 searchable manual pages and a human-sounding voice guide—built for blackouts, remote cabins, and zero cell coverage.
+            AEGIS pairs a clean 3-pane offline AI assistant with 23 step-by-step field playbooks, over 17,000 searchable manual pages, and a calm spoken voice guide—built for blackouts, remote cabins, and zero cell coverage.
           </p>
           <div class="hero-actions">
-            <button type="button" id="btnHeroWatch" class="btn btn-primary">▶ Watch AI Demo Video</button>
-            <a href="#live-demo" class="btn">🔬 Try Photo Triage Live</a>
+            <button type="button" id="btnHeroWatch" class="btn btn-primary">▶ Watch 1080p Walkthrough</button>
+            <a href="#tour" class="btn">Inspect App Screens</a>
           </div>
           <div class="stats-strip" aria-label="Key product highlights">
             <div class="stat-item">
-              <strong>Photo AI</strong>
-              <span>On-device issue inspection</span>
+              <strong>3-Pane AI</strong>
+              <span>Chat, history &amp; live sources</span>
+            </div>
+            <div class="stat-item">
+              <strong>23 Playbooks</strong>
+              <span>Medical to engineering</span>
             </div>
             <div class="stat-item">
               <strong>17,000+</strong>
-              <span>Searchable manual pages</span>
-            </div>
-            <div class="stat-item">
-              <strong>Voice Guide</strong>
-              <span>Hands-free step readout</span>
+              <span>Indexed manual pages</span>
             </div>
             <div class="stat-item">
               <strong>0 Cloud</strong>
-              <span>No Wi-Fi or account needed</span>
+              <span>No Wi-Fi or account</span>
             </div>
           </div>
         </div>
@@ -82,61 +82,85 @@
               <source src="./media/walkthrough.mp4" type="video/mp4">
               Your browser does not support embedded video playback.
             </video>
-            <button type="button" id="heroPosterOverlay" class="hero-poster-overlay" aria-label="Play 1080p demo video showing offline photo diagnosis and search">
-              <img src="./media/poster.webp" alt="Walkthrough preview: Noob's Guide to Off-Grid Survival laptop workstation with AI photo inspection" width="1920" height="1080" fetchpriority="high">
-              <span class="poster-play-pill">▶ PLAY 1080p DEMO</span>
+            <button type="button" id="heroPosterOverlay" class="hero-poster-overlay" aria-label="Play 1080p narrated walkthrough of AEGIS offline assistant">
+              <img src="./media/poster.webp" alt="AEGIS 3-pane offline AI workbench showing conversation history, cited water purification steps, and live reference manuals" width="1920" height="1080" fetchpriority="high">
+              <span class="poster-play-pill">▶ PLAY 1080p WALKTHROUGH · NARRATED BY CLAIRE</span>
             </button>
           </div>
           <div id="chapterBar" class="chapter-bar" role="group" aria-label="Video chapters">
-            <button type="button" class="chapter-btn" data-start="0.45" aria-pressed="true">
+            <button type="button" class="chapter-btn" data-start="0" aria-pressed="true">
               <span class="ch-time">0:00</span>
-              <span class="ch-label">Ready Offline</span>
+              <span class="ch-label">3-Pane AI</span>
             </button>
-            <button type="button" class="chapter-btn" data-start="16.01" aria-pressed="false">
+            <button type="button" class="chapter-btn" data-start="15.87" aria-pressed="false">
               <span class="ch-time">0:16</span>
-              <span class="ch-label">Snap Photo AI</span>
+              <span class="ch-label">Engineering</span>
             </button>
-            <button type="button" class="chapter-btn" data-start="31.89" aria-pressed="false">
+            <button type="button" class="chapter-btn" data-start="32.20" aria-pressed="false">
               <span class="ch-time">0:32</span>
-              <span class="ch-label">Fix &amp; Voice</span>
+              <span class="ch-label">Solar &amp; Hydro</span>
             </button>
-            <button type="button" class="chapter-btn" data-start="46.44" aria-pressed="false">
-              <span class="ch-time">0:46</span>
-              <span class="ch-label">17k Search</span>
+            <button type="button" class="chapter-btn" data-start="47.89" aria-pressed="false">
+              <span class="ch-time">0:48</span>
+              <span class="ch-label">Food &amp; Hydro</span>
             </button>
-            <button type="button" class="chapter-btn" data-start="61.12" aria-pressed="false">
-              <span class="ch-time">1:01</span>
-              <span class="ch-label">Built Ready</span>
+            <button type="button" class="chapter-btn" data-start="61.67" aria-pressed="false">
+              <span class="ch-time">1:02</span>
+              <span class="ch-label">Calculators</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="74.31" aria-pressed="false">
+              <span class="ch-time">1:14</span>
+              <span class="ch-label">Voice &amp; Dark</span>
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Interactive App Tour Grid -->
-    <section id="tour" class="band">
+    <!-- 3. Real Product Screenshots Tour Grid -->
+    <section id="tour" class="band band-alt">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Visual Field Workflow</span>
-          <h2>Show the Problem. Get the Verified Answer.</h2>
-          <p>Point your camera at a broken engine, faulted charge controller, or unfamiliar plant—or search your offline library without waiting on internet connectivity.</p>
+          <span class="section-kicker">Inside the New Interface</span>
+          <h2>Calm, Focused &amp; Built for Real Decisions</h2>
+          <p>No cluttered dashboards or distracting panels. Conversation history stays on the left, your AI assistant stays centered, and verified manual sources update live on the right.</p>
         </div>
 
         <div class="tour-grid">
           <article class="tour-card reveal-card">
             <div class="tour-thumb">
-              <span class="tour-badge">ENGINE TROUBLESHOOTING</span>
-              <img src="./assets/scene-engine.webp" alt="Gloved hands holding a carbon-fouled spark plug next to an open generator cylinder head" width="1600" height="900" loading="lazy">
+              <span class="tour-badge">3-PANE AI WORKBENCH</span>
+              <img src="./assets/screen-workbench.webp" alt="AEGIS 3-pane workspace with conversation history on the left, cited water chlorination chat in the center, and 19 reference manuals on the right" width="1440" height="900" loading="lazy">
             </div>
             <div class="tour-body">
-              <h3>Identify Fouled Plugs &amp; Fuel Faults by Photo</h3>
-              <p>Upload a close-up photo and symptom tags to pinpoint electrode carbon buildup, air-fuel imbalance, exact gap specs, and numbered teardown checks.</p>
+              <h3>One Search. One Chat. Cited Sources Beside You.</h3>
+              <p>Type any field question to see matching playbooks, calculators, encyclopedia entries, and exact manual page numbers update live on the right before you even hit Send.</p>
               <div class="tour-actions">
                 <button type="button" class="btn btn-sm"
-                  data-inspect-img="./assets/scene-engine.webp"
-                  data-inspect-title="Engine & Generator Photo Diagnosis"
-                  data-inspect-desc="Snap or drop a photo of a fouled spark plug, sheared bolt, or engine symptom. Get required sockets, electrode gap settings (0.030 in / 0.76 mm), and manual page links completely offline.">
-                  🔍 Inspect Screen
+                  data-inspect-img="./assets/screen-workbench.webp"
+                  data-inspect-title="3-Pane Offline AI Workbench"
+                  data-inspect-desc="Saved conversation history and quiet tool links sit on the left, your focused AI chat and composer stay centered, and live Reference Sources filter across Manuals, Encyclopedias, and Playbooks on the right.">
+                  Inspect Screen
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="0">▶ Watch Clip →</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tour-card reveal-card">
+            <div class="tour-thumb">
+              <span class="tour-badge">FIELD ENGINEERING</span>
+              <img src="./assets/screen-engineering.webp" alt="AEGIS Field Engineering playbooks showing Pulley Systems, Mechanical Advantage, Rigging, and Permanent &amp; Fallout Shelters" width="1440" height="900" loading="lazy">
+            </div>
+            <div class="tour-body">
+              <h3>Pulley Systems, Rigging &amp; Structural Shelters</h3>
+              <p>Step-by-step guides for 2:1 hauls, 3:1 Z-drags, 4:1 block-and-tackle, Spanish windlasses, small-engine diagnostics, field welding, and earthbag or fallout shelters.</p>
+              <div class="tour-actions">
+                <button type="button" class="btn btn-sm"
+                  data-inspect-img="./assets/screen-engineering.webp"
+                  data-inspect-title="Field Engineering Playbooks &amp; Pulley Rigging"
+                  data-inspect-desc="Every engineering playbook pairs safety-critical warnings, persistent step checkboxes, hands-free voice narration, visual decision flowcharts, and direct page links into your offline manuals.">
+                  Inspect Screen
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="1">▶ Watch Clip →</button>
               </div>
@@ -145,18 +169,18 @@
 
           <article class="tour-card reveal-card">
             <div class="tour-thumb">
-              <span class="tour-badge">SOLAR &amp; OFF-GRID POWER</span>
-              <img src="./assets/scene-solar.webp" alt="Off-grid cabin solar charge controller, DC breakers, and lithium battery bank with copper cabling" width="1600" height="900" loading="lazy">
+              <span class="tour-badge">ENERGY GENERATION</span>
+              <img src="./assets/screen-energy.webp" alt="AEGIS Energy Generation playbooks showing Off-Grid Solar PV, DIY Wind Turbine, Micro-Hydroelectric, and Generator Safety" width="1440" height="900" loading="lazy">
             </div>
             <div class="tour-body">
-              <h3>Troubleshoot Solar Arrays &amp; Battery Cutoffs</h3>
-              <p>Verify cold-weather charging lockouts, inline DC fuse sizing, and panel open-circuit limits before reconnecting expensive cabin battery banks.</p>
+              <h3>Solar Arrays, Wind Turbines &amp; Micro-Hydro</h3>
+              <p>Wire battery banks in the right commissioning order, size diversion dump loads so wind turbines never overspeed, and calculate micro-hydro head and penstock output.</p>
               <div class="tour-actions">
                 <button type="button" class="btn btn-sm"
-                  data-inspect-img="./assets/scene-solar.webp"
-                  data-inspect-title="Cabin Solar & Battery Inspection"
-                  data-inspect-desc="Inspect solar charge controller wiring and battery voltage cutoffs alongside built-in array wattage sizing and transfer-switch generator safety checklists.">
-                  🔍 Inspect Screen
+                  data-inspect-img="./assets/screen-energy.webp"
+                  data-inspect-title="Off-Grid Energy Generation Playbooks"
+                  data-inspect-desc="Dedicated wiring, safety, and maintenance checklists for Solar PV arrays, DIY wind turbines, micro-hydroelectric streams, safe generator transfer switches, and emergency radio bands.">
+                  Inspect Screen
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="2">▶ Watch Clip →</button>
               </div>
@@ -165,18 +189,18 @@
 
           <article class="tour-card reveal-card">
             <div class="tour-thumb">
-              <span class="tour-badge danger">FORAGING SAFETY GUARDRAIL</span>
-              <img src="./assets/scene-foraging.webp" alt="White umbrella wildflowers with speckled stems beside a weathered leather field notebook" width="1600" height="900" loading="lazy">
+              <span class="tour-badge">WATER, FOOD &amp; HYDROPONICS</span>
+              <img src="./assets/screen-food.webp" alt="AEGIS Water and Food playbooks showing Root Cellars, Salting Meats, and Hydroponics &amp; Aquaponics with cycle diagram" width="1440" height="900" loading="lazy">
             </div>
             <div class="tour-body">
-              <h3>Built-In Guardrails That Prevent Deadly Mistakes</h3>
-              <p>Our foraging module explicitly forbids eating any wild plant or mushroom based on AI or photos alone—pairing warnings with verified printable field keys.</p>
+              <h3>Root Cellars, Salting Meats &amp; Hydroponics</h3>
+              <p>Preserve harvests and grow greens year-round with zero-power Kratky hydroponics, aquaponic bell siphons, cellar humidity zones, and safe meat curing temperatures.</p>
               <div class="tour-actions">
                 <button type="button" class="btn btn-sm"
-                  data-inspect-img="./assets/scene-foraging.webp"
-                  data-inspect-title="Wild Foraging Guardrail & Print Key Cross-Check"
-                  data-inspect-desc="Deadly lookalikes closely mimic edible plants. Noob's Guide blocks positive edibility claims on photos and cites printed taxonomy manuals instead.">
-                  🔍 Inspect Screen
+                  data-inspect-img="./assets/screen-food.webp"
+                  data-inspect-title="Water, Food Preservation, Root Cellars &amp; Hydroponics"
+                  data-inspect-desc="Includes water sourcing and chlorination, botulism-safe pressure canning, salt-box and equilibrium meat curing, root cellar ventilation, and soil-less hydroponics with rendered diagrams.">
+                  Inspect Screen
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="3">▶ Watch Clip →</button>
               </div>
@@ -185,20 +209,40 @@
 
           <article class="tour-card reveal-card">
             <div class="tour-thumb">
-              <span class="tour-badge">COMPLETE FIELD STATION</span>
-              <img src="./assets/scene-kit.webp" alt="Flat-lay off-grid preparedness kit with rugged tablet, orange tourniquet, dropper bottle, canteen, headlamp, and radio" width="1600" height="900" loading="lazy">
+              <span class="tour-badge">FIELD CALCULATORS</span>
+              <img src="./assets/screen-calculators.webp" alt="AEGIS Offline Field Calculators showing Water Chlorination bleach drops, WHO ORS rehydration, and Off-Grid Solar &amp; Battery sizing" width="1440" height="900" loading="lazy">
             </div>
             <div class="tour-body">
-              <h3>From Medical Trauma to Purified Drinking Water</h3>
-              <p>Keep trauma checklists, exact household bleach water drops, home-mix rehydration ratios, and emergency radio frequencies one click away without signal.</p>
+              <h3>Deterministic Survival &amp; Power Math</h3>
+              <p>Calculate exact bleach drops for clear or cloudy water, oral rehydration salt and sugar weights, off-grid solar battery amp-hours, antenna wire lengths, and canning pressure.</p>
               <div class="tour-actions">
                 <button type="button" class="btn btn-sm"
-                  data-inspect-img="./assets/scene-kit.webp"
-                  data-inspect-title="All-In-One Emergency Playbooks & Calculators"
-                  data-inspect-desc="Includes a standalone zero-script fallback checklist page so critical trauma, water, and generator rules still open in any recovery browser.">
-                  🔍 Inspect Screen
+                  data-inspect-img="./assets/screen-calculators.webp"
+                  data-inspect-title="Offline Field Calculators"
+                  data-inspect-desc="Zero guesswork under stress: instant, repeatable calculations shared directly with the medical, water, food, and energy playbooks.">
+                  Inspect Screen
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="4">▶ Watch Clip →</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tour-card reveal-card">
+            <div class="tour-thumb">
+              <span class="tour-badge">DARK MODE &amp; NURSE VOICE</span>
+              <img src="./assets/screen-dark_voice.webp" alt="AEGIS Dark Mode Settings showing Claire warm young nurse offline voice selector, speed, and appearance controls" width="1440" height="900" loading="lazy">
+            </div>
+            <div class="tour-body">
+              <h3>Natural Offline Voice Guide &amp; Night-Safe Dark Mode</h3>
+              <p>Switch cleanly between light and dark themes and let Claire—a calm, human-sounding offline voice—read every procedure step aloud while your hands stay busy.</p>
+              <div class="tour-actions">
+                <button type="button" class="btn btn-sm"
+                  data-inspect-img="./assets/screen-dark_voice.webp"
+                  data-inspect-title="Offline Natural Voice &amp; Appearance Settings"
+                  data-inspect-desc="Choose from nine offline voices (defaulting to Claire, a warm calm nurse voice), tune playback speed, pick Light/Dark/System appearance, and permanently dismiss startup safety banners once acknowledged.">
+                  Inspect Screen
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump-chapter="5">▶ Watch Clip →</button>
               </div>
             </div>
           </article>
@@ -206,13 +250,84 @@
       </div>
     </section>
 
-    <!-- 4. Interactive Photo Triage & Instant Search Demo -->
+    <!-- 4. Categorized 23-Playbook Library Overview -->
+    <section id="playbooks" class="band">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">23 Categorized Field Playbooks</span>
+          <h2>Structured Guidance Across Five Survival Domains</h2>
+          <p>Every playbook includes a safety warning box, saved step-by-step checkboxes, a visual decision diagram, hands-free voice readout, and direct links to verified reference manuals.</p>
+        </div>
+
+        <div class="playbook-domains">
+          <article class="domain-card reveal-card">
+            <span class="domain-count">4 Playbooks</span>
+            <h3>Medical &amp; Trauma</h3>
+            <ul>
+              <li>Massive Hemorrhage &amp; Trauma (MARCH)</li>
+              <li>Severe Dehydration &amp; Field ORS</li>
+              <li>Hypothermia &amp; Core Rewarming</li>
+              <li>Wound Care, Cellulitis &amp; Infection</li>
+            </ul>
+          </article>
+
+          <article class="domain-card reveal-card">
+            <span class="domain-count">6 Playbooks</span>
+            <h3>Water &amp; Food</h3>
+            <ul>
+              <li>Emergency Water Purification &amp; Sanitation</li>
+              <li>Water Sourcing, Catchment &amp; Pre-Filters</li>
+              <li>Canning, Smoking &amp; Dehydrating</li>
+              <li>Root Cellars &amp; Zero-Power Cold Storage</li>
+              <li>Salting, Dry-Curing &amp; Brining Meats</li>
+              <li>Hydroponics, Kratky &amp; Aquaponics</li>
+            </ul>
+          </article>
+
+          <article class="domain-card reveal-card">
+            <span class="domain-count">4 Playbooks</span>
+            <h3>Bushcraft &amp; Hunting</h3>
+            <ul>
+              <li>Essential Field Knots &amp; Lashings</li>
+              <li>Small Game Traps, Snares &amp; Fishing</li>
+              <li>Field Shelters &amp; Cold-Weather Building</li>
+              <li>Hunting, Tracking &amp; Field Dressing</li>
+            </ul>
+          </article>
+
+          <article class="domain-card reveal-card">
+            <span class="domain-count">4 Playbooks</span>
+            <h3>Energy Generation</h3>
+            <ul>
+              <li>Off-Grid Solar PV &amp; Battery Setup</li>
+              <li>DIY Wind Turbine Siting &amp; Braking</li>
+              <li>Micro-Hydroelectric Intake &amp; Turbine</li>
+              <li>Generator Safety &amp; Emergency Radio</li>
+            </ul>
+          </article>
+
+          <article class="domain-card reveal-card">
+            <span class="domain-count">5 Playbooks</span>
+            <h3>Field Engineering</h3>
+            <ul>
+              <li>Pulley Systems, Z-Drag &amp; Rigging</li>
+              <li>Permanent Earthbag, Timber &amp; Fallout Shelters</li>
+              <li>Small Engine &amp; Diesel Troubleshooting</li>
+              <li>Field Welding &amp; Blacksmithing</li>
+              <li>Passive Earth-Tube &amp; Wood-Gas Heating</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Photo Triage & Instant Search Preview -->
     <section id="live-demo" class="band band-alt">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Interactive Preview</span>
-          <h2>Test the Photo Triage &amp; Manual Search Flow</h2>
-          <p>Select a captured field photo below to preview how structured offline diagnosis and built-in safety warnings work side-by-side with instant manual lookup.</p>
+          <h2>Try Photo Diagnostics &amp; Live Reference Search</h2>
+          <p>Preview how AEGIS combines on-device photo inspection and strict foraging guardrails with instant manual lookups—right here in your browser.</p>
         </div>
 
         <div class="sandbox-grid">
@@ -244,74 +359,77 @@
         </div>
 
         <div class="search-demo-panel">
-          <h3 style="margin-bottom:0.65rem;">Instant Search Across 17,000+ Indexed Manual Pages</h3>
+          <h3>Instant Search Across Manuals, Encyclopedias &amp; 23 Playbooks</h3>
           <div class="search-bar-row">
             <label for="demoSearchInput" class="visually-hidden">Search survival topics</label>
-            <input type="search" id="demoSearchInput" placeholder="Try: bleach, tourniquet, generator, ORS, spark..." value="bleach">
+            <input type="search" id="demoSearchInput" placeholder="Try: pulley, solar, hydroponics, root cellar, knots, bleach, tourniquet…" value="pulley">
           </div>
           <div class="chip-row">
+            <button type="button" class="pill-btn" data-query="pulley">pulley</button>
+            <button type="button" class="pill-btn" data-query="solar">solar</button>
+            <button type="button" class="pill-btn" data-query="hydroponics">hydroponics</button>
+            <button type="button" class="pill-btn" data-query="root cellar">root cellar</button>
+            <button type="button" class="pill-btn" data-query="knots">knots</button>
+            <button type="button" class="pill-btn" data-query="salting">salting meat</button>
             <button type="button" class="pill-btn" data-query="bleach">bleach</button>
             <button type="button" class="pill-btn" data-query="tourniquet">tourniquet</button>
-            <button type="button" class="pill-btn" data-query="generator">generator</button>
-            <button type="button" class="pill-btn" data-query="ORS">ORS</button>
-            <button type="button" class="pill-btn" data-query="spark">spark</button>
           </div>
           <div id="demoSearchHits" class="search-hits"></div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Focused Feature Grid (6 cards max) -->
+    <!-- 6. Focused Feature Grid (6 cards) -->
     <section id="features" class="band">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Core Capabilities</span>
-          <h2>Everything Beginners &amp; Cabin Builders Actually Need</h2>
-          <p>Designed to cut through panic in the first thirty minutes when internet tutorials and phone calls are gone.</p>
+          <span class="section-kicker">Built for Real Emergencies</span>
+          <h2>Dependable When Every Cloud Service Is Gone</h2>
+          <p>Engineered to cut through stress in the first thirty minutes—and stay useful for months of off-grid living.</p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card reveal-card">
-            <span class="feature-tag">VISUAL DIAGNOSTICS</span>
-            <h3>Snap a Photo to Find the Fault</h3>
-            <p>Drop photos or use your webcam to inspect wounds, engine parts, or cabin hardware with clear tool lists and step-by-step repair checks—all offline.</p>
-          </article>
-          <article class="feature-card reveal-card">
-            <span class="feature-tag">INSTANT SEARCH</span>
-            <h3>Jump Straight to Exact Pages</h3>
-            <p>Search tens of thousands of medical, mechanical, agricultural, and electrical pages in milliseconds with highlighted excerpts and page links.</p>
+            <span class="feature-tag">CONVERSATIONAL AI</span>
+            <h3>Ask in Plain English, Verify Instantly</h3>
+            <p>Multi-thread chat history remembers your ongoing repairs while surfacing the exact manual pages and playbooks behind every answer.</p>
           </article>
           <article class="feature-card reveal-card">
             <span class="feature-tag">HANDS-FREE VOICE</span>
-            <h3>Natural Spoken Step Readouts</h3>
-            <p>Keep greasy gloves on engines or hands on pressure bandages while a calm, natural voice reads one step at a time with keyboard pause and repeat.</p>
+            <h3>Calm Spoken Guidance by Claire</h3>
+            <p>Keep greasy gloves on an engine or pressure on a bandage while a natural offline voice reads one step at a time with keyboard pause and repeat.</p>
           </article>
           <article class="feature-card reveal-card">
-            <span class="feature-tag">30-SECOND PLAYBOOKS</span>
-            <h3>Stress-Proof Critical Checklists</h3>
-            <p>Trauma bleeding control, oral rehydration mix, water chlorination, hypothermia care, and generator transfer-switch safety with sources attached.</p>
+            <span class="feature-tag">PHOTO TRIAGE</span>
+            <h3>Snap a Photo, Log the Case</h3>
+            <p>Inspect wounds, spark plugs, or solar hardware right from your camera, save cases locally with notes, and edit or delete records anytime.</p>
           </article>
           <article class="feature-card reveal-card">
-            <span class="feature-tag">FIELD CALCULATORS</span>
-            <h3>Zero-Guesswork Survival Math</h3>
-            <p>Instant deterministic math for household bleach drops, dehydration salt/sugar weights, solar array sizing, emergency dipole antennas, and pressure canning.</p>
+            <span class="feature-tag">VISUAL FLOWCHARTS</span>
+            <h3>Decision Trees &amp; Saved Checklists</h3>
+            <p>Each playbook breaks down complex procedures—from Z-drag pulleys to aquaponics cycling—into scannable steps and diagrams.</p>
           </article>
           <article class="feature-card reveal-card">
-            <span class="feature-tag">AIR-GAPPED SAFETY</span>
-            <h3>Zero Tracking &amp; Graceful Fallbacks</h3>
-            <p>Your photos, field logs, and searches never leave your computer. Even if local AI is stopped, manual citations and static playbooks stay online.</p>
+            <span class="feature-tag">OFFLINE LIBRARY</span>
+            <h3>Encyclopedias &amp; Full Manuals Included</h3>
+            <p>Browse 27 complete offline encyclopedias and 34 reference books covering medicine, agriculture, mechanics, shelter, and energy.</p>
+          </article>
+          <article class="feature-card reveal-card">
+            <span class="feature-tag">TOTAL PRIVACY</span>
+            <h3>Zero Accounts, Zero Telemetry</h3>
+            <p>Every question, photo, field note, and preference stays strictly on your own drive—even with a zero-script emergency fallback page built in.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 6. Responsive Field Reference Table (responsive-table guide) -->
+    <!-- 7. Responsive Field Reference Table -->
     <section id="field-specs" class="band band-alt">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Verified Baselines</span>
           <h2>Quick-Check Off-Grid Reference Ratios</h2>
-          <p>Toggle between US Imperial and Metric measurements to inspect the single-source standards used across our playbooks and calculators.</p>
+          <p>Switch between US Imperial and Metric measurements to inspect the verified baselines shared across AEGIS playbooks and calculators.</p>
         </div>
 
         <div class="unit-toolbar">
@@ -320,7 +438,7 @@
 
         <div tabindex="0" role="region" aria-labelledby="fieldRefCaption" class="table-wrapper">
           <table class="spec-table">
-            <caption id="fieldRefCaption">Critical Emergency Water, Medical &amp; Cabin Power Standards</caption>
+            <caption id="fieldRefCaption">Critical Water, Medical, Food, Power &amp; Rigging Baselines</caption>
             <thead>
               <tr>
                 <th scope="col">Procedure / System</th>
@@ -334,19 +452,19 @@
       </div>
     </section>
 
-    <!-- 7. Clean Closing CTA -->
+    <!-- 8. Clean Closing CTA -->
     <section class="band">
       <div class="container">
         <div class="cta-box">
           <div>
             <h2>Ready When the Grid Isn't.</h2>
-            <p style="color:var(--text-muted); max-width:56ch; margin-top:0.35rem;">
-              Replay the full photo-triage walkthrough above or test the live interactive diagnostic preview anytime with zero sign-ups or subscriptions.
+            <p class="cta-sub">
+              Watch the narrated 1080p walkthrough above or inspect any screen from the live 3-pane AEGIS workbench—zero sign-ups, zero subscriptions, 100% offline.
             </p>
           </div>
-          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <div class="cta-actions">
             <a href="#walkthrough" class="btn btn-primary">↑ Watch Walkthrough</a>
-            <a href="#live-demo" class="btn">Try Photo Diagnostics</a>
+            <a href="#tour" class="btn">Inspect Screenshots</a>
           </div>
         </div>
       </div>
@@ -355,20 +473,20 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>Noob's Guide to Off-Grid Survival — Informational reference only; not a substitute for emergency services, licensed medical care, or professional electrical installation.</div>
-      <div>100% Air-Gapped Field Station Showcase</div>
+      <div>AEGIS · Off-Grid Survival Guide — Informational reference only; not a substitute for emergency services, licensed medical care, or professional electrical installation.</div>
+      <div>100% Air-Gapped Offline Field Assistant</div>
     </div>
   </footer>
 
   <!-- Native Screen Lightbox Dialog (light-dismiss-a-dialog + animate-to-from-top-layer) -->
   <dialog id="screenLightbox" closedby="any" aria-labelledby="lightboxTitle">
     <div class="lightbox-head">
-      <h2 id="lightboxTitle" style="font-size:1.05rem;">Scene Preview</h2>
+      <h2 id="lightboxTitle">Screen Preview</h2>
       <button type="button" id="btnCloseLightbox" class="lightbox-close" aria-label="Close preview">&times;</button>
     </div>
     <div class="lightbox-body">
-      <img id="lightboxImg" src="./assets/scene-engine.webp" alt="Scene preview" width="1600" height="900" fetchpriority="low">
-      <p id="lightboxCaption" style="color:var(--text-muted); font-size:0.94rem;"></p>
+      <img id="lightboxImg" src="./assets/screen-workbench.webp" alt="AEGIS screen preview" width="1440" height="900" fetchpriority="low">
+      <p id="lightboxCaption"></p>
     </div>
   </dialog>
 </body>

@@ -70,6 +70,9 @@ def main():
     cases_path = os.path.join(ROOT, "archives", "triage", "cases.json")
     had_cases = os.path.exists(cases_path)
     orig_cases_bytes = open(cases_path, "rb").read() if had_cases else None
+    prefs_path = os.path.join(ROOT, "archives", "triage", "user_prefs.json")
+    had_prefs = os.path.exists(prefs_path)
+    orig_prefs_bytes = open(prefs_path, "rb").read() if had_prefs else None
     created_photo_path = None
 
     try:
@@ -405,7 +408,30 @@ def main():
         assert wav_bytes.startswith(b"RIFF") and len(wav_bytes) > 1000
         print(f"[PASS] 16. Kokoro-82M Young Nurse TTS verified ({len(wav_bytes)} bytes WAV)")
 
-        print("\nALL 16 SMOKE TESTS PASSED.")
+        # 17. Persistent drive preferences (/api/prefs) & allowlist check
+        pref_payload = json.dumps({"hideSafetyNotices": True}).encode()
+        st, _, _ = req(
+            "POST",
+            "/api/prefs",
+            headers={"Host": host_hdr, "Origin": "http://evil.example", "Content-Type": "application/json", "Content-Length": str(len(pref_payload))},
+            body=pref_payload,
+        )
+        assert st == 403, f"Expected 403 for cross-origin /api/prefs POST, got {st}"
+
+        st, _, pdata = req(
+            "POST",
+            "/api/prefs",
+            headers={"Host": host_hdr, "Origin": f"http://{host_hdr}", "Content-Type": "application/json", "Content-Length": str(len(pref_payload))},
+            body=pref_payload,
+        )
+        assert st == 200 and json.loads(pdata.decode())["prefs"]["hideSafetyNotices"] is True
+        st, _, gdata = req("GET", "/api/prefs", headers={"Host": host_hdr})
+        assert st == 200 and json.loads(gdata.decode())["prefs"]["hideSafetyNotices"] is True
+        st, _, _ = req("GET", "/archives/triage/user_prefs.json", headers={"Host": host_hdr})
+        assert st == 404, f"Expected 404 for raw user_prefs.json, got {st}"
+        print("[PASS] 17. Drive-persisted /api/prefs (hideSafetyNotices) & allowlist verified")
+
+        print("\nALL 17 SMOKE TESTS PASSED.")
     finally:
         proc.terminate()
         try:
@@ -419,6 +445,11 @@ def main():
                 f.write(orig_cases_bytes)
         elif not had_cases and os.path.exists(cases_path):
             os.remove(cases_path)
+        if had_prefs and orig_prefs_bytes is not None:
+            with open(prefs_path, "wb") as f:
+                f.write(orig_prefs_bytes)
+        elif not had_prefs and os.path.exists(prefs_path):
+            os.remove(prefs_path)
 
 
 if __name__ == "__main__":

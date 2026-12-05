@@ -55,6 +55,7 @@ if not os.path.exists(os.path.join(DRIVE_ROOT, "archives")):
 TRIAGE_DIR = os.path.join(DRIVE_ROOT, "archives", "triage")
 PHOTOS_DIR = os.path.join(TRIAGE_DIR, "photos")
 CASES_FILE = os.path.join(TRIAGE_DIR, "cases.json")
+PREFS_FILE = os.path.join(TRIAGE_DIR, "user_prefs.json")
 KEEPALIVE_FILE = os.path.join(DRIVE_ROOT, ".aegis_keepalive")
 SEARCH_DB = os.path.join(DRIVE_ROOT, "archives", "search_index.db")
 if not os.path.exists(SEARCH_DB) and os.path.exists("D:\\archives\\search_index.db"):
@@ -140,6 +141,8 @@ def _synthesize_tts(text, voice="nurse_claire", speed=1.0, engine="auto"):
         spd = 1.0
 
     valid_voices = {v["id"] for v in TTS_VOICES}
+    if voice == "bf_emma":
+        voice = "nurse_emma"
     if voice not in valid_voices:
         voice = "nurse_claire"
 
@@ -181,8 +184,10 @@ def _synthesize_tts(text, voice="nurse_claire", speed=1.0, engine="auto"):
                 wf.setsampwidth(2)
                 wf.setframerate(int(sample_rate))
                 wf.writeframes(pcm.tobytes())
-            return buf.getvalue(), "kokoro"
+            return buf.getvalue(), "kokoro", voice
         except Exception as e:
+            sys.stderr.write(f"[TTS_KOKORO_FALLBACK] {e}\n")
+            sys.stderr.flush()
             if engine == "kokoro":
                 raise RuntimeError(f"Kokoro synthesis failed: {e}") from e
 
@@ -196,7 +201,7 @@ def _synthesize_tts(text, voice="nurse_claire", speed=1.0, engine="auto"):
                 with wave.open(buf, "wb") as wf:
                     syn_cfg = SynthesisConfig(length_scale=round(1.0 / spd, 3))
                     _PIPER_VOICE.synthesize_wav(clean_text, wf, syn_config=syn_cfg)
-            return buf.getvalue(), "piper"
+            return buf.getvalue(), "piper", "piper_lessac"
         except Exception as e:
             raise RuntimeError(f"Piper synthesis failed: {e}") from e
 
@@ -509,6 +514,8 @@ class AegisHandler(SimpleHTTPRequestHandler):
 
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-type", ctype)
+        if path.lower().endswith((".html", ".js", ".css")):
+            self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(total_len))
         self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
         self.end_headers()
@@ -843,6 +850,12 @@ class AegisHandler(SimpleHTTPRequestHandler):
             self._send_json(200, {'success': True, 'cases': cases})
             return
 
+        if req_path == '/api/prefs':
+            with CASES_LOCK:
+                prefs = self._read_prefs_unlocked()
+            self._send_json(200, {'success': True, 'prefs': prefs})
+            return
+
         try:
             return super().do_GET()
         except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
@@ -865,6 +878,34 @@ class AegisHandler(SimpleHTTPRequestHandler):
             self._send_json(415, {'success': False, 'error': 'Content-Type must be application/json'})
             return
 
+        if req_path == '/api/prefs':
+            try:
+                try:
+                    content_len = int(self.headers.get('Content-Length', 0))
+                except ValueError:
+                    content_len = 0
+                if content_len <= 0:
+                    self._send_json(400, {'success': False, 'error': 'Invalid payload size'})
+                    return
+                if content_len > 16 * 1024:
+                    self._send_json(413, {'success': False, 'error': 'Payload exceeds 16 KB limit'})
+                    return
+                raw_body = self.rfile.read(content_len)
+                data = json.loads(raw_body.decode('utf-8'))
+                if not isinstance(data, dict):
+                    self._send_json(400, {'success': False, 'error': 'JSON object expected'})
+                    return
+                with CASES_LOCK:
+                    prefs = self._read_prefs_unlocked()
+                    if 'hideSafetyNotices' in data:
+                        prefs['hideSafetyNotices'] = bool(data['hideSafetyNotices'])
+                    self._write_prefs_unlocked(prefs)
+                self._send_json(200, {'success': True, 'prefs': prefs})
+                return
+            except Exception as e:
+                self._send_json(400, {'success': False, 'error': str(e)})
+                return
+
         if req_path == '/api/tts':
             try:
                 content_len = int(self.headers.get('Content-Length', 0))
@@ -879,15 +920,20 @@ class AegisHandler(SimpleHTTPRequestHandler):
                 if not isinstance(data, dict):
                     self._send_json(400, {'success': False, 'error': 'JSON object expected'})
                     return
-                wav_bytes, used_engine = _synthesize_tts(
+                req_v = data.get('voice', 'nurse_claire')
+                req_e = data.get('engine', 'auto')
+                wav_bytes, used_engine, resolved_voice = _synthesize_tts(
                     data.get('text', ''),
-                    voice=data.get('voice', 'nurse_claire'),
+                    voice=req_v,
                     speed=data.get('speed', 1.0),
-                    engine=data.get('engine', 'auto')
+                    engine=req_e
                 )
+                sys.stderr.write(f"[TTS] req_voice={req_v} req_engine={req_e} -> used={used_engine} voice={resolved_voice} bytes={len(wav_bytes)}\n")
+                sys.stderr.flush()
                 self.send_response(200)
                 self.send_header('Content-Type', 'audio/wav')
                 self.send_header('X-AEGIS-TTS-Engine', used_engine)
+                self.send_header('X-AEGIS-TTS-Voice', resolved_voice)
                 self.send_header('Cache-Control', 'no-store')
                 self.send_header('Content-Length', str(len(wav_bytes)))
                 self.end_headers()
@@ -1017,6 +1063,30 @@ class AegisHandler(SimpleHTTPRequestHandler):
         with open(tmp_file, 'w', encoding='utf-8') as f:
             json.dump(cases, f, indent=2)
         os.replace(tmp_file, CASES_FILE)
+
+    @staticmethod
+    def _read_prefs_unlocked():
+        """Load persisted UI preferences from drive (must be called under CASES_LOCK)."""
+        defaults = {'hideSafetyNotices': False}
+        if not os.path.exists(PREFS_FILE):
+            return defaults
+        try:
+            with open(PREFS_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                return {'hideSafetyNotices': bool(data.get('hideSafetyNotices', False))}
+        except Exception:
+            pass
+        return defaults
+
+    @staticmethod
+    def _write_prefs_unlocked(prefs):
+        """Atomically persist UI preferences JSON (must be called under CASES_LOCK)."""
+        os.makedirs(TRIAGE_DIR, exist_ok=True)
+        tmp_file = PREFS_FILE + '.tmp'
+        with open(tmp_file, 'w', encoding='utf-8') as f:
+            json.dump(prefs, f, indent=2)
+        os.replace(tmp_file, PREFS_FILE)
 
     def do_PATCH(self):
         req_path = self.path.split('?', 1)[0]

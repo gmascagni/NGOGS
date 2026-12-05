@@ -18,10 +18,10 @@
   AEGIS.initSearch = function () {
     if (!global.MiniSearch) return;
     miniSearch = new global.MiniSearch({
-      fields: ['title', 'sub', 'desc', 'format'],
-      storeFields: ['id', 'kind', 'title', 'sub'],
+      fields: ['title', 'sub', 'desc', 'format', 'keywords'],
+      storeFields: ['id', 'kind', 'title', 'sub', 'categoryLabel'],
       searchOptions: {
-        boost: { title: 3, sub: 2, desc: 1 },
+        boost: { title: 3, keywords: 2.5, sub: 2, desc: 1 },
         fuzzy: 0.2,
         prefix: true
       }
@@ -29,12 +29,21 @@
 
     const docs = [];
     (AEGIS.MASTER_MODULES || []).forEach((m) => {
-      docs.push({ id: m.id, kind: 'module', title: m.title, sub: m.sub, desc: m.desc, format: m.format || '' });
+      docs.push({ id: m.id, kind: 'module', title: m.title, sub: m.sub, desc: m.desc, format: m.format || '', keywords: '' });
     });
     (AEGIS.PLAYBOOKS || []).forEach((p) => {
-      docs.push({ id: p.id, kind: 'playbook', title: p.title, sub: p.sub, desc: (p.warning || '') + ' ' + p.steps.join(' '), format: 'PLAYBOOK' });
+      docs.push({
+        id: p.id,
+        kind: 'playbook',
+        title: p.title,
+        sub: p.sub,
+        categoryLabel: p.categoryLabel || 'Field Playbook',
+        desc: (p.warning || '') + ' ' + p.steps.join(' '),
+        format: 'PLAYBOOK',
+        keywords: `${p.categoryLabel || ''} ${p.keywords || ''}`
+      });
     });
-    CALC_DOCS.forEach((c) => docs.push({ ...c, format: 'CALC' }));
+    CALC_DOCS.forEach((c) => docs.push({ ...c, format: 'CALC', keywords: '' }));
 
     miniSearch.addAll(docs);
   };

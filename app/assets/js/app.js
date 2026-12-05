@@ -6,6 +6,7 @@
   let onlyReadyFilter = false;
   let onlyBookmarkedFilter = false;
   let activePlaybookId = 'march-trauma';
+  let activePlaybookCategory = 'all';
   let bookmarks = new Set();
   let checklistState = {};
 
@@ -33,252 +34,320 @@
     return false;
   };
 
-  function applyTheme(theme) {
-    const valid = ['tactical', 'oled', 'night'].includes(theme) ? theme : 'tactical';
-    document.documentElement.setAttribute('data-theme', valid);
+  const MANUAL_CATEGORIES = new Set(['med', 'agri', 'energy', 'bush', 'mech', 'food', 'shelter', 'edu']);
+  const TOOL_CATEGORIES = new Set(['tools', 'ai']);
+
+  function getResolvedColorMode(scheme) {
+    if (scheme === 'light' || scheme === 'dark') return scheme;
+    return global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyColorScheme(scheme) {
+    const valid = scheme === 'light' || scheme === 'dark' ? scheme : 'system';
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', valid === 'system' ? 'light dark' : valid);
+    }
     AEGIS.storage.setTheme(valid);
-    document.querySelectorAll('.theme-btn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.theme === valid));
-    });
+    const themeSel = document.getElementById('settingsThemeSelect');
+    if (themeSel) themeSel.value = valid;
+
     if (global.mermaid) {
+      const resolved = getResolvedColorMode(valid);
       global.mermaid.initialize({
         startOnLoad: false,
-        theme: valid === 'night' ? 'base' : 'dark',
+        theme: resolved === 'dark' ? 'dark' : 'default',
         securityLevel: 'strict'
       });
     }
   }
 
-  function renderSearchHub(container, q, localHits, deepData) {
-    const hub = document.createElement('section');
-    hub.className = 'search-hub';
-    hub.setAttribute('aria-label', 'Search Results');
+  AEGIS.setColorScheme = function (scheme) {
+    applyColorScheme(scheme);
+    AEGIS.announce(`Appearance set to ${scheme}.`);
+  };
 
-    const top = document.createElement('div');
-    top.className = 'search-hub-top';
-
-    const titleWrap = document.createElement('div');
-    const strong = document.createElement('strong');
-    strong.style.color = 'var(--accent-cyan)';
-    strong.textContent = `🔍 Query: "${q}"`;
-    const countSpan = document.createElement('span');
-    countSpan.className = 'modal-sub';
-    countSpan.style.marginLeft = '0.6rem';
-    const pdfCount = deepData?.pdf_results?.length || 0;
-    const kwCount = deepData?.kiwix_results?.length || 0;
-    countSpan.textContent = `(${localHits.moduleIds ? localHits.moduleIds.size : 0} modules, ${pdfCount} PDF page hits, ${kwCount} Kiwix hits)`;
-    titleWrap.appendChild(strong);
-    titleWrap.appendChild(countSpan);
-
-    const actions = document.createElement('div');
-    actions.className = 'search-hub-actions';
-
-    const askBtn = document.createElement('button');
-    askBtn.type = 'button';
-    askBtn.className = 'btn-mini';
-    askBtn.textContent = '🤖 Ask AI Co-Pilot';
-    askBtn.addEventListener('click', () => AEGIS.handleSearchSubmit());
-
-    const kiwixBtn = document.createElement('button');
-    kiwixBtn.type = 'button';
-    kiwixBtn.className = 'btn-mini';
-    kiwixBtn.textContent = '📖 Search Kiwix (:8080)';
-    kiwixBtn.addEventListener('click', () => AEGIS.searchKiwix());
-
-    const clearBtn = document.createElement('button');
-    clearBtn.type = 'button';
-    clearBtn.className = 'btn-mini';
-    clearBtn.textContent = '✕ Clear';
-    clearBtn.addEventListener('click', AEGIS.clearSearchFilter);
-
-    actions.append(askBtn, kiwixBtn, clearBtn);
-    top.append(titleWrap, actions);
-    hub.appendChild(top);
-
-    // Quick Playbook / Calculator shortcuts from MiniSearch
-    if (localHits.playbooks.length > 0 || localHits.calculators.length > 0) {
-      const quickRow = document.createElement('div');
-      quickRow.className = 'search-hub-actions';
-      quickRow.style.marginBottom = '0.5rem';
-      localHits.playbooks.forEach((p) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'launcher-btn danger';
-        b.textContent = `🚨 Playbook: ${p.title}`;
-        b.addEventListener('click', () => AEGIS.openPlaybooksModal(p.id));
-        quickRow.appendChild(b);
-      });
-      localHits.calculators.forEach((c) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'launcher-btn primary';
-        b.textContent = `🧮 ${c.title}`;
-        b.addEventListener('click', () => document.getElementById('calculatorsDialog')?.showModal());
-        quickRow.appendChild(b);
-      });
-      hub.appendChild(quickRow);
-    }
-
-    if (deepData && (pdfCount > 0 || kwCount > 0 || deepData.index_available === false)) {
-      const grid = document.createElement('div');
-      grid.className = 'deep-hits-grid';
-
-      const pdfCol = document.createElement('div');
-      pdfCol.className = 'hits-column';
-      const pdfH3 = document.createElement('h3');
-      pdfH3.textContent = deepData.index_available === false
-        ? '📄 Offline Manual Index Unavailable'
-        : `📄 Offline Manual Page Matches (${pdfCount})`;
-      pdfCol.appendChild(pdfH3);
-      const pdfList = document.createElement('div');
-      pdfList.className = 'hit-list';
-      if (deepData.index_available === false) {
-        const errBox = document.createElement('div');
-        errBox.className = 'playbook-warning';
-        errBox.style.marginBottom = '0';
-        errBox.textContent = `Library index unavailable (${deepData.index_error || 'DB_ERROR'}); run scripts/build_search_index.py to rebuild FTS5 search.`;
-        pdfList.appendChild(errBox);
-      } else if (pdfCount === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'modal-sub';
-        empty.textContent = 'No exact PDF text hits for this query.';
-        pdfList.appendChild(empty);
-      } else {
-        deepData.pdf_results.forEach((hit) => {
-          const a = document.createElement('a');
-          a.className = 'hit-item';
-          a.href = hit.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          const head = document.createElement('div');
-          head.className = 'hit-item-head';
-          const t = document.createElement('span');
-          t.textContent = hit.title;
-          const pill = document.createElement('span');
-          pill.className = 'hit-page-pill';
-          pill.textContent = `p. ${hit.page_num}`;
-          head.append(t, pill);
-          const snip = document.createElement('div');
-          snip.className = 'hit-snippet';
-          AEGIS.safeSetHTML(snip, hit.snippet || '');
-          a.append(head, snip);
-          pdfList.appendChild(a);
-        });
-      }
-      pdfCol.appendChild(pdfList);
-
-      const kwCol = document.createElement('div');
-      kwCol.className = 'hits-column';
-      const kwH3 = document.createElement('h3');
-      kwH3.textContent = deepData.kiwix_online
-        ? `🌐 Kiwix ZIM Encyclopedia Hits (${kwCount})`
-        : '🌐 Kiwix (:8080 Standby)';
-      kwCol.appendChild(kwH3);
-      const kwList = document.createElement('div');
-      kwList.className = 'hit-list';
-      if (!deepData.kiwix_online) {
-        const msg = document.createElement('div');
-        msg.className = 'modal-sub';
-        msg.textContent = 'Start Kiwix via START_WINDOWS.bat to search Wikipedia, WikiMed, Appropedia, and StackExchange live.';
-        kwList.appendChild(msg);
-      } else if (kwCount === 0) {
-        const msg = document.createElement('div');
-        msg.className = 'modal-sub';
-        msg.textContent = 'No Kiwix matches returned.';
-        kwList.appendChild(msg);
-      } else {
-        deepData.kiwix_results.forEach((hit) => {
-          const a = document.createElement('a');
-          a.className = 'hit-item';
-          a.href = hit.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          const head = document.createElement('div');
-          head.className = 'hit-item-head';
-          const t = document.createElement('span');
-          t.textContent = hit.title;
-          head.appendChild(t);
-          if (hit.source) {
-            const pill = document.createElement('span');
-            pill.className = 'hit-page-pill';
-            pill.textContent = hit.source;
-            head.appendChild(pill);
-          }
-          const snip = document.createElement('div');
-          snip.className = 'hit-snippet';
-          snip.textContent = hit.snippet || '';
-          a.append(head, snip);
-          kwList.appendChild(a);
-        });
-      }
-      kwCol.appendChild(kwList);
-
-      grid.append(pdfCol, kwCol);
-      hub.appendChild(grid);
-    }
-
-    container.appendChild(hub);
+  function applySafetyVisibility(hidden) {
+    const isHidden = Boolean(hidden);
+    document.documentElement.dataset.hideSafety = isHidden ? '1' : '0';
+    const composerDisc = document.getElementById('composerDisclaimer');
+    if (composerDisc) composerDisc.hidden = isHidden;
+    const settingsChk = document.getElementById('settingsHideSafetyToggle');
+    if (settingsChk) settingsChk.checked = isHidden;
+    const modalChk = document.getElementById('chkHideSafetyPermanent');
+    if (modalChk && isHidden) modalChk.checked = true;
   }
+
+  AEGIS.setHideSafetyNotices = async function (hidden, skipServerSync) {
+    const isHidden = Boolean(hidden);
+    AEGIS.storage.setHideSafetyNotices(isHidden);
+    if (isHidden) {
+      AEGIS.storage.setDisclaimerAck(true);
+    }
+    applySafetyVisibility(isHidden);
+    if (!skipServerSync) {
+      try {
+        await fetch('/api/prefs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hideSafetyNotices: isHidden })
+        });
+      } catch (e) {}
+      AEGIS.announce(isHidden ? 'Safety notices hidden permanently.' : 'Safety notices re-enabled.');
+    }
+  };
+
+  let currentResultsBundle = null;
+  let activeResultsTab = 'all';
+
+  AEGIS.toggleLeftPane = function () {
+    document.getElementById('appShell')?.classList.toggle('left-collapsed');
+  };
+
+  AEGIS.toggleRightPane = function () {
+    document.getElementById('appShell')?.classList.toggle('right-collapsed');
+  };
+
+  AEGIS.openRightPane = function () {
+    document.getElementById('appShell')?.classList.remove('right-collapsed');
+  };
+
+  AEGIS.runStarterPrompt = function (promptText) {
+    const el = document.getElementById('aiPrompt');
+    if (el) el.value = promptText;
+    AEGIS.submitAIPrompt(promptText);
+  };
+
+  AEGIS.setResultsTab = function (tab, btn) {
+    activeResultsTab = tab || 'all';
+    document.querySelectorAll('.res-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.rtab === activeResultsTab);
+    });
+    if (btn) btn.classList.add('active');
+    paintResultsPane();
+  };
+
+  AEGIS.clearResultsPane = function () {
+    currentResultsBundle = null;
+    const badge = document.getElementById('resultsCountBadge');
+    if (badge) {
+      badge.textContent = '0';
+      badge.hidden = true;
+    }
+    const meta = document.getElementById('resultsMeta');
+    if (meta) meta.textContent = 'Matches appear as you type or ask';
+    const body = document.getElementById('resultsPaneBody');
+    if (body) {
+      body.innerHTML = '';
+      const empty = document.createElement('div');
+      empty.className = 'results-empty';
+      const p = document.createElement('p');
+      p.textContent = 'Relevant PDF manual pages, emergency playbooks, calculators, and Kiwix encyclopedia articles will appear here as you type or ask a question.';
+      empty.appendChild(p);
+      body.appendChild(empty);
+    }
+  };
+
+  AEGIS.renderResultsPane = function (bundle) {
+    currentResultsBundle = bundle || null;
+    paintResultsPane();
+  };
+
+  function paintResultsPane() {
+    const body = document.getElementById('resultsPaneBody');
+    const meta = document.getElementById('resultsMeta');
+    const badge = document.getElementById('resultsCountBadge');
+    if (!body) return;
+
+    if (!currentResultsBundle) {
+      AEGIS.clearResultsPane();
+      return;
+    }
+
+    const allItems = currentResultsBundle.items || [];
+    if (badge) {
+      badge.textContent = String(allItems.length);
+      badge.hidden = allItems.length === 0;
+    }
+    if (meta) {
+      meta.textContent = currentResultsBundle.query
+        ? `${allItems.length} match${allItems.length === 1 ? '' : 'es'} for "${currentResultsBundle.query.slice(0, 32)}"`
+        : `${allItems.length} reference source${allItems.length === 1 ? '' : 's'}`;
+    }
+
+    const filtered = activeResultsTab === 'all'
+      ? allItems
+      : allItems.filter((it) => it.group === activeResultsTab);
+
+    body.innerHTML = '';
+
+    if (currentResultsBundle.indexAvailable === false) {
+      const warn = document.createElement('div');
+      warn.className = 'inline-disclaimer';
+      warn.textContent = `Offline PDF search index unavailable (${currentResultsBundle.indexError || 'DB_ERROR'}). Run scripts/build_search_index.py to rebuild FTS5 search.`;
+      body.appendChild(warn);
+    }
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'results-empty';
+      const p = document.createElement('p');
+      p.textContent = activeResultsTab === 'all'
+        ? 'No direct reference hits found for this query.'
+        : `No ${activeResultsTab.toUpperCase()} hits in this result set. Switch to "All" to see other sources.`;
+      empty.appendChild(p);
+      body.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((src) => {
+      let card;
+      if (src.kind === 'playbook' || src.kind === 'calculator') {
+        card = document.createElement('button');
+        card.type = 'button';
+        card.className = `result-card is-${src.kind === 'playbook' ? 'playbook' : 'calc'}`;
+        card.addEventListener('click', () => {
+          if (src.kind === 'playbook') AEGIS.openPlaybooksModal?.(src.id);
+          else document.getElementById('calculatorsDialog')?.showModal();
+        });
+      } else {
+        card = document.createElement('a');
+        card.className = `result-card ${src.kind === 'kiwix' ? 'is-kiwix' : ''}`;
+        card.href = src.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+      }
+
+      const top = document.createElement('div');
+      top.className = 'result-card-top';
+      const b = document.createElement('span');
+      b.className = 'result-badge';
+      b.textContent = src.typeLabel || 'SOURCE';
+      const m = document.createElement('span');
+      m.className = 'result-meta';
+      m.textContent = src.meta || '';
+      top.append(b, m);
+
+      const title = document.createElement('div');
+      title.className = 'result-title';
+      title.textContent = src.title || '';
+
+      card.append(top, title);
+
+      if (src.snippetHtml) {
+        const snip = document.createElement('div');
+        snip.className = 'result-snippet';
+        AEGIS.safeSetHTML(snip, src.snippetHtml);
+        card.appendChild(snip);
+      } else if (src.snippet) {
+        const snip = document.createElement('div');
+        snip.className = 'result-snippet';
+        snip.textContent = src.snippet;
+        card.appendChild(snip);
+      }
+
+      body.appendChild(card);
+    });
+  }
+
+  function buildLiveSearchBundle(q, localHits, deepData) {
+    const items = [];
+    const seen = new Set();
+    (localHits.playbooks || []).slice(0, 4).forEach((p) => {
+      items.push({ kind: 'playbook', group: 'tools', id: p.id, title: p.title, meta: p.categoryLabel || 'Field Playbook', typeLabel: 'PLAYBOOK' });
+    });
+    (localHits.calculators || []).slice(0, 2).forEach((c) => {
+      items.push({ kind: 'calculator', group: 'tools', id: c.id, title: c.title, meta: 'Interactive Tool', typeLabel: 'CALCULATOR' });
+    });
+    ((deepData && deepData.pdf_results) || []).forEach((hit) => {
+      if (!hit.url || seen.has(hit.url)) return;
+      seen.add(hit.url);
+      items.push({ kind: 'pdf', group: 'pdf', url: hit.url, title: hit.title, meta: `Page ${hit.page_num}`, typeLabel: 'PDF MANUAL', snippetHtml: hit.snippet || '' });
+    });
+    ((deepData && deepData.kiwix_results) || []).forEach((hit) => {
+      if (!hit.url || seen.has(hit.url)) return;
+      seen.add(hit.url);
+      items.push({ kind: 'kiwix', group: 'kiwix', url: hit.url, title: hit.title, meta: hit.source || 'Kiwix', typeLabel: 'KIWIX', snippet: hit.snippet || '' });
+    });
+    return {
+      query: q,
+      items,
+      indexAvailable: deepData ? deepData.index_available !== false : true,
+      indexError: deepData ? deepData.index_error : null,
+      kiwixOnline: Boolean(deepData && deepData.kiwix_online)
+    };
+  }
+
+  AEGIS.openLibraryModal = function (preset) {
+    const targetCat = preset === 'encyclopedias' ? 'enc' : (preset || 'all');
+    const filterEl = document.getElementById('libraryFilterInput');
+    if (filterEl) filterEl.value = '';
+    AEGIS.selectFilter(targetCat);
+    document.getElementById('libraryDialog')?.showModal();
+  };
 
   AEGIS.renderCatalog = function () {
     const container = document.getElementById('catalogStream');
     if (!container) return;
-    const inputEl = document.getElementById('filterInput');
+    const inputEl = document.getElementById('libraryFilterInput');
     const q = (inputEl ? inputEl.value : '').trim();
     container.innerHTML = '';
 
     const modules = AEGIS.MASTER_MODULES || [];
     let totalReady = 0;
+    let readyManuals = 0;
+    let readyEnc = 0;
+    let readyTools = 0;
     modules.forEach((i) => {
-      if (AEGIS.checkAssetReady(i)) totalReady++;
+      if (AEGIS.checkAssetReady(i)) {
+        totalReady++;
+        if (MANUAL_CATEGORIES.has(i.cat)) readyManuals++;
+        else if (i.cat === 'enc') readyEnc++;
+        else if (TOOL_CATEGORIES.has(i.cat)) readyTools++;
+      }
     });
 
     const countEl = document.getElementById('lbl-ready-count');
     if (countEl) {
-      countEl.textContent = `${totalReady} / ${modules.length} READY (${Math.round((totalReady / modules.length) * 100)}%)`;
+      countEl.textContent = `${totalReady} / ${modules.length} Ready`;
     }
+    const mCountEl = document.getElementById('media-count-manuals');
+    if (mCountEl) mCountEl.textContent = `${readyManuals} manuals ready →`;
+    const tCountEl = document.getElementById('media-count-tools');
+    if (tCountEl) tCountEl.textContent = `${readyTools} utilities & models →`;
+    const eCountEl = document.getElementById('media-count-enc');
+    if (eCountEl && readyEnc > 0) eCountEl.textContent = `${readyEnc} archive packs →`;
+
     const readyBtn = document.getElementById('btnToggleReady');
     if (readyBtn) {
-      readyBtn.textContent = onlyReadyFilter ? `⚡ SHOWING READY ONLY (${totalReady})` : `⚡ READY ONLY (${totalReady})`;
+      readyBtn.textContent = onlyReadyFilter ? `Showing Ready (${totalReady})` : `Ready Only (${totalReady})`;
       readyBtn.className = onlyReadyFilter ? 'chip-btn toggle-ready active' : 'chip-btn toggle-ready';
     }
     const favBtn = document.getElementById('btnToggleSaved');
     if (favBtn) {
-      favBtn.textContent = `★ SAVED (${bookmarks.size})`;
+      favBtn.textContent = `Saved (${bookmarks.size})`;
       favBtn.className = onlyBookmarkedFilter ? 'chip-btn active' : 'chip-btn';
     }
 
     const localHits = AEGIS.searchLocal(q);
-    if (q) {
-      renderSearchHub(container, q, localHits, AEGIS.getLastDeepData(q));
-      AEGIS.scheduleDeepSearch(q, (deepData) => {
-        const currentQ = (document.getElementById('filterInput')?.value || '').trim();
-        if (currentQ === q && deepData) {
-          const curHub = container.querySelector('.search-hub');
-          if (curHub) {
-            const temp = document.createElement('div');
-            renderSearchHub(temp, q, localHits, deepData);
-            curHub.replaceWith(temp.firstChild);
-          }
-        }
-      });
-    }
-
-    const categories = ['ai', 'enc', 'med', 'agri', 'energy', 'bush', 'mech', 'food', 'shelter', 'edu', 'tools'];
+    const categories = ['med', 'agri', 'energy', 'bush', 'mech', 'food', 'shelter', 'edu', 'enc', 'ai', 'tools'];
     let renderedCategoryCount = 0;
 
     function itemMatches(item) {
       if (onlyReadyFilter && !AEGIS.checkAssetReady(item)) return false;
       if (onlyBookmarkedFilter && !bookmarks.has(item.id)) return false;
+      if (activeFilter === 'manuals' && String(item.format || '').toUpperCase() !== 'PDF') return false;
       if (!q) return true;
       return localHits.moduleIds ? localHits.moduleIds.has(item.id) : false;
     }
 
     categories.forEach((cat) => {
-      if (activeFilter !== 'all' && activeFilter !== cat) {
-        if (!q) return;
-        const currentCatHasMatches = modules.some((m) => m.cat === activeFilter && itemMatches(m));
-        if (currentCatHasMatches) return;
+      if (activeFilter !== 'all') {
+        if (activeFilter === 'manuals') {
+          if (!MANUAL_CATEGORIES.has(cat)) return;
+        } else if (activeFilter !== cat) {
+          return;
+        }
       }
 
       const items = modules.filter((item) => item.cat === cat && itemMatches(item));
@@ -291,7 +360,7 @@
       const headerDiv = document.createElement('div');
       headerDiv.className = 'group-header';
       const h2 = document.createElement('h2');
-      h2.textContent = `● ${AEGIS.CATEGORY_NAMES[cat] || cat}`;
+      h2.textContent = AEGIS.CATEGORY_NAMES[cat] || cat;
       const rule = document.createElement('div');
       rule.className = 'group-rule';
       headerDiv.append(h2, rule);
@@ -335,7 +404,7 @@
         bFmt.textContent = item.format;
         const bStatus = document.createElement('span');
         bStatus.className = `badge-status ${isReady ? 'ready' : 'pending'}`;
-        bStatus.textContent = isReady ? '● READY' : '○ PENDING';
+        bStatus.textContent = isReady ? 'Ready' : 'Pending';
         badges.append(bFmt, bStatus);
 
         metaTop.append(iconTitle, badges);
@@ -350,7 +419,7 @@
         szSpan.textContent = `Size: ${item.size}`;
         const ctaSpan = document.createElement('span');
         ctaSpan.className = `card-cta ${isReady ? 'ready' : 'pending'}`;
-        ctaSpan.textContent = !isReady ? 'Download Needed ×' : isExe ? 'Local Tool Info →' : 'Open Asset →';
+        ctaSpan.textContent = !isReady ? 'Download needed' : isExe ? 'Launch info →' : 'Open →';
         metaBottom.append(szSpan, ctaSpan);
 
         card.append(topWrap, metaBottom);
@@ -387,26 +456,14 @@
       container.appendChild(groupDiv);
     });
 
-    if (q && renderedCategoryCount === 0) {
+    if (renderedCategoryCount === 0) {
       const zero = document.createElement('div');
-      zero.className = 'search-hub';
-      const h3 = document.createElement('h3');
-      h3.textContent = `No module title matched "${q}" — use AI Co-Pilot, PDF hits above, or Kiwix.`;
-      const row = document.createElement('div');
-      row.className = 'search-hub-actions';
-      row.style.marginTop = '0.75rem';
-      const b1 = document.createElement('button');
-      b1.type = 'button';
-      b1.className = 'launcher-btn primary';
-      b1.textContent = '🤖 Ask AI Co-Pilot';
-      b1.addEventListener('click', AEGIS.handleSearchSubmit);
-      const b2 = document.createElement('button');
-      b2.type = 'button';
-      b2.className = 'launcher-btn';
-      b2.textContent = `↺ Show All ${modules.length} Modules`;
-      b2.addEventListener('click', AEGIS.clearSearchFilter);
-      row.append(b1, b2);
-      zero.append(h3, row);
+      zero.className = 'calc-card';
+      const p = document.createElement('p');
+      p.textContent = q
+        ? `No library items matched "${q}". Try asking in the main omnibox or clearing your filter.`
+        : 'No library items match the selected filter.';
+      zero.appendChild(p);
       container.appendChild(zero);
     }
 
@@ -490,7 +547,7 @@
   };
 
   AEGIS.clearSearchFilter = function () {
-    const input = document.getElementById('filterInput');
+    const input = document.getElementById('libraryFilterInput');
     if (input) input.value = '';
     activeFilter = 'all';
     onlyBookmarkedFilter = false;
@@ -507,10 +564,10 @@
       s.src = './assets/vendor/mermaid.min.js';
       s.onload = () => {
         if (global.mermaid) {
-          const theme = document.documentElement.getAttribute('data-theme') || 'tactical';
+          const resolved = getResolvedColorMode(AEGIS.storage.getTheme());
           global.mermaid.initialize({
             startOnLoad: false,
-            theme: theme === 'night' ? 'base' : 'dark',
+            theme: resolved === 'dark' ? 'dark' : 'default',
             securityLevel: 'strict'
           });
         }
@@ -523,8 +580,18 @@
   }
 
   // Playbooks Dialog
-  AEGIS.openPlaybooksModal = async function (playbookId) {
-    if (playbookId) activePlaybookId = playbookId;
+  AEGIS.openPlaybooksModal = async function (playbookId, categoryId) {
+    const playbooks = AEGIS.PLAYBOOKS || [];
+    if (categoryId) {
+      activePlaybookCategory = categoryId;
+    }
+    if (playbookId) {
+      activePlaybookId = playbookId;
+      const target = playbooks.find((p) => p.id === playbookId);
+      if (target && activePlaybookCategory !== 'all' && target.category !== activePlaybookCategory) {
+        activePlaybookCategory = target.category || 'all';
+      }
+    }
     renderPlaybooksUI();
     document.getElementById('playbooksDialog')?.showModal();
     await ensureMermaidLoaded();
@@ -541,17 +608,67 @@
   }
 
   function renderPlaybooksUI() {
+    const catBar = document.getElementById('playbookCategoryBar');
     const nav = document.getElementById('playbookNav');
     const detail = document.getElementById('playbookDetail');
     const playbooks = AEGIS.PLAYBOOKS || [];
+    const categories = AEGIS.PLAYBOOK_CATEGORIES || [{ id: 'all', label: 'All' }];
     if (!nav || !detail || playbooks.length === 0) return;
 
+    if (catBar) {
+      catBar.innerHTML = '';
+      categories.forEach((cat) => {
+        const count = cat.id === 'all'
+          ? playbooks.length
+          : playbooks.filter((p) => p.category === cat.id).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'tab';
+        btn.className = `chip-btn ${activePlaybookCategory === cat.id ? 'active' : ''}`;
+        btn.setAttribute('aria-selected', activePlaybookCategory === cat.id ? 'true' : 'false');
+        btn.textContent = `${cat.label} (${count})`;
+        btn.addEventListener('click', async () => {
+          activePlaybookCategory = cat.id;
+          const nextList = cat.id === 'all' ? playbooks : playbooks.filter((p) => p.category === cat.id);
+          if (nextList.length > 0 && !nextList.some((p) => p.id === activePlaybookId)) {
+            activePlaybookId = nextList[0].id;
+          }
+          renderPlaybooksUI();
+          await renderActiveMermaid();
+        });
+        catBar.appendChild(btn);
+      });
+    }
+
+    const filtered = activePlaybookCategory === 'all'
+      ? playbooks
+      : playbooks.filter((p) => p.category === activePlaybookCategory);
+    const visibleList = filtered.length > 0 ? filtered : playbooks;
+    if (!visibleList.some((p) => p.id === activePlaybookId)) {
+      activePlaybookId = visibleList[0].id;
+    }
+
     nav.innerHTML = '';
-    playbooks.forEach((p) => {
+    visibleList.forEach((p) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `playbook-nav-btn ${p.id === activePlaybookId ? 'active' : ''}`;
-      btn.textContent = `[${p.severity}] ${p.title}`;
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'playbook-nav-meta';
+      const sev = document.createElement('span');
+      sev.className = `playbook-sev-tag sev-${String(p.severity || 'GUIDE').toLowerCase()}`;
+      sev.textContent = p.severity || 'GUIDE';
+      const cat = document.createElement('span');
+      cat.className = 'playbook-cat-tag';
+      cat.textContent = p.categoryLabel || '';
+      metaRow.append(sev, cat);
+
+      const titleSpan = document.createElement('div');
+      titleSpan.className = 'playbook-nav-title';
+      titleSpan.textContent = p.title;
+
+      btn.append(metaRow, titleSpan);
       btn.addEventListener('click', async () => {
         activePlaybookId = p.id;
         renderPlaybooksUI();
@@ -560,12 +677,18 @@
       nav.appendChild(btn);
     });
 
-    const pb = playbooks.find((p) => p.id === activePlaybookId) || playbooks[0];
+    const pb = visibleList.find((p) => p.id === activePlaybookId) || visibleList[0];
     detail.innerHTML = '';
 
     const headBar = document.createElement('div');
-    headBar.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;';
+    headBar.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.55rem;';
     const titleWrap = document.createElement('div');
+    if (pb.categoryLabel) {
+      const eyebrow = document.createElement('div');
+      eyebrow.className = 'playbook-detail-eyebrow';
+      eyebrow.textContent = `${pb.categoryLabel} • ${pb.severity || 'GUIDE'}`;
+      titleWrap.appendChild(eyebrow);
+    }
     const titleEl = document.createElement('h2');
     titleEl.textContent = pb.title;
     const subEl = document.createElement('p');
@@ -658,6 +781,8 @@
     const lblAi = document.getElementById('lbl-ai');
     const pipVoice = document.getElementById('pip-voice');
     const lblVoice = document.getElementById('lbl-voice');
+    const pipOverall = document.getElementById('pip-overall');
+    const lblOverall = document.getElementById('lbl-overall');
     const aiCfg = AEGIS.storage.getAiConfig();
 
     if (global.location.protocol.startsWith('http')) {
@@ -673,19 +798,25 @@
             });
           }
           const kStatus = data.kiwix?.status || 'standby';
-          pipKiwix.className = `status-pip ${kStatus === 'online' ? 'online' : 'standby'}`;
-          lblKiwix.textContent = kStatus === 'online' ? 'ONLINE (:8080)' : 'STANDBY (:8080)';
+          if (pipKiwix) pipKiwix.className = `status-pip ${kStatus === 'online' ? 'online' : 'standby'}`;
+          if (lblKiwix) lblKiwix.textContent = kStatus === 'online' ? 'Online' : 'Standby';
 
           const aiStatus = data.ai?.status || 'standby';
           const aiPort = data.ai?.port || 8081;
           const models = data.ai?.models || [];
-          pipAi.className = `status-pip ${aiStatus === 'online' ? 'online' : 'standby'}`;
-          lblAi.textContent = aiStatus === 'online' ? `READY (:${aiPort})` : aiStatus === 'loading' ? `LOADING (:${aiPort})` : `STANDBY (:${aiPort})`;
+          if (pipAi) pipAi.className = `status-pip ${aiStatus === 'online' ? 'online' : 'standby'}`;
+          if (lblAi) lblAi.textContent = aiStatus === 'online' ? `Ready (:${aiPort})` : aiStatus === 'loading' ? `Loading (:${aiPort})` : `Standby (:${aiPort})`;
 
           const ttsPrimary = data.tts?.primary || 'browser';
           if (pipVoice && lblVoice) {
             pipVoice.className = `status-pip ${ttsPrimary !== 'browser' ? 'online' : 'standby'}`;
-            lblVoice.textContent = ttsPrimary === 'kokoro' ? 'KOKORO-82M' : ttsPrimary === 'piper' ? 'PIPER CPU' : 'OS SPEECH';
+            lblVoice.textContent = ttsPrimary === 'kokoro' ? 'Kokoro-82M' : ttsPrimary === 'piper' ? 'Piper CPU' : 'OS Speech';
+          }
+
+          if (pipOverall && lblOverall) {
+            const anyOnline = aiStatus === 'online' || kStatus === 'online' || ttsPrimary !== 'browser';
+            pipOverall.className = `status-pip ${anyOnline ? 'online' : 'standby'}`;
+            lblOverall.textContent = aiStatus === 'online' ? 'All Systems Ready' : 'Offline Ready';
           }
 
           const modelSelect = document.getElementById('aiModel');
@@ -705,13 +836,17 @@
       } catch (e) {}
     }
 
-    pipKiwix.className = 'status-pip standby';
-    lblKiwix.textContent = 'STANDBY (:8080)';
-    pipAi.className = 'status-pip standby';
-    lblAi.textContent = 'STANDBY (:8081)';
+    if (pipKiwix) pipKiwix.className = 'status-pip standby';
+    if (lblKiwix) lblKiwix.textContent = 'Standby';
+    if (pipAi) pipAi.className = 'status-pip standby';
+    if (lblAi) lblAi.textContent = 'Standby';
     if (pipVoice && lblVoice) {
       pipVoice.className = 'status-pip standby';
-      lblVoice.textContent = 'OS SPEECH';
+      lblVoice.textContent = 'OS Speech';
+    }
+    if (pipOverall && lblOverall) {
+      pipOverall.className = 'status-pip standby';
+      lblOverall.textContent = 'Local Mode';
     }
     return null;
   }
@@ -723,8 +858,10 @@
     const voiceSel = document.getElementById('settingsVoiceSelect');
     const speedSel = document.getElementById('settingsSpeedSelect');
     const engineSel = document.getElementById('settingsEngineSelect');
+    const themeSel = document.getElementById('settingsThemeSelect');
 
     if (urlInput) urlInput.value = cfg.baseUrl;
+    if (themeSel) themeSel.value = AEGIS.storage.getTheme();
     if (voiceSel) {
       if (voiceSel.options.length === 0 && AEGIS.voiceGuide) {
         AEGIS.voiceGuide.VOICES.forEach((v) => {
@@ -773,21 +910,46 @@
     const voiceSel = document.getElementById('settingsVoiceSelect');
     const speedSel = document.getElementById('settingsSpeedSelect');
     const engineSel = document.getElementById('settingsEngineSelect');
+    const selectedVoice = voiceSel?.value || 'nurse_claire';
+    const selectedEngine = engineSel?.value || 'auto';
     AEGIS.storage.setVoiceConfig({
       ...AEGIS.storage.getVoiceConfig(),
-      voice: voiceSel?.value || 'nurse_claire',
+      voice: selectedVoice,
       speed: parseFloat(speedSel?.value) || 1.0,
-      engine: engineSel?.value || 'auto'
+      engine: selectedEngine
     });
+    const statusEl = document.getElementById('aiSettingsStatus');
+    const voiceLabel = voiceSel?.options?.[voiceSel.selectedIndex]?.textContent || selectedVoice;
+    if (statusEl) {
+      if (selectedEngine === 'piper') {
+        statusEl.textContent = 'Note: Piper uses a single built-in voice. Switch Voice Engine to "Auto" or "Kokoro-82M" to use different voices.';
+      } else {
+        statusEl.textContent = `Selected voice: ${voiceLabel} — click Test Voice to preview.`;
+      }
+    }
   };
 
   AEGIS.testVoiceFromSettings = async function () {
     AEGIS.saveVoiceFromSettings();
     const vCfg = AEGIS.storage.getVoiceConfig();
+    const voiceSel = document.getElementById('settingsVoiceSelect');
+    const voiceLabel = voiceSel?.options?.[voiceSel.selectedIndex]?.textContent || vCfg.voice;
     const statusEl = document.getElementById('aiSettingsStatus');
-    if (statusEl) statusEl.textContent = 'Synthesizing voice sample...';
-    const used = await AEGIS.voiceGuide?.testVoice(vCfg.voice, vCfg.speed, vCfg.engine);
-    if (statusEl) statusEl.textContent = `Played test audio via engine: ${String(used || 'browser').toUpperCase()}`;
+    if (statusEl) statusEl.textContent = `Synthesizing "${voiceLabel}" sample...`;
+    const res = await AEGIS.voiceGuide?.testVoice(vCfg.voice, vCfg.speed, vCfg.engine);
+    const used = (res && res.engine) || 'browser';
+    const err = res && res.error;
+    if (statusEl) {
+      if (used === 'piper') {
+        statusEl.textContent = 'Played via PIPER (single voice only) — switch Voice Engine to "Auto" or "Kokoro-82M" to hear different voices!';
+      } else if (used !== 'browser') {
+        statusEl.textContent = `Played "${voiceLabel}" via ${used.toUpperCase()} (24 kHz offline neural voice).`;
+      } else if (err) {
+        statusEl.textContent = `Local TTS unavailable (${err}) — fell back to Browser OS Speech. Make sure aegis_server.py is running.`;
+      } else {
+        statusEl.textContent = 'Played test audio via Browser OS Speech.';
+      }
+    }
   };
 
   async function probeRemoteAssets() {
@@ -818,24 +980,62 @@
   document.addEventListener('DOMContentLoaded', () => {
     bookmarks = AEGIS.storage.getBookmarks();
     checklistState = AEGIS.storage.getChecklistState();
-    applyTheme(AEGIS.storage.getTheme());
+    applyColorScheme(AEGIS.storage.getTheme());
+    applySafetyVisibility(AEGIS.storage.getHideSafetyNotices());
 
-    document.querySelectorAll('.theme-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        applyTheme(btn.dataset.theme);
-        AEGIS.announce(`Switched display mode to ${btn.textContent}.`);
-      });
+    global.addEventListener('storage', (e) => {
+      if (e.key === 'aegis_color_scheme') {
+        applyColorScheme(AEGIS.storage.getTheme());
+      } else if (e.key === 'aegis_hide_safety_notices_v1') {
+        applySafetyVisibility(AEGIS.storage.getHideSafetyNotices());
+      }
     });
 
-    const filterInput = document.getElementById('filterInput');
-    if (filterInput) {
-      filterInput.addEventListener('input', () => AEGIS.renderCatalog());
-      filterInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          AEGIS.handleSearchSubmit();
-        }
+    const aiPromptEl = document.getElementById('aiPrompt');
+    if (aiPromptEl) {
+      aiPromptEl.addEventListener('input', () => {
+        aiPromptEl.style.height = 'auto';
+        aiPromptEl.style.height = `${Math.min(150, Math.max(40, aiPromptEl.scrollHeight))}px`;
+
+        const q = aiPromptEl.value.trim();
+        if (q.length < 2) return;
+        const localHits = AEGIS.searchLocal(q);
+        AEGIS.renderResultsPane(buildLiveSearchBundle(q, localHits, AEGIS.getLastDeepData(q)));
+        AEGIS.scheduleDeepSearch(q, (deepData) => {
+          if ((aiPromptEl.value || '').trim() === q && deepData) {
+            AEGIS.renderResultsPane(buildLiveSearchBundle(q, localHits, deepData));
+          }
+        });
       });
+    }
+
+    const libFilter = document.getElementById('libraryFilterInput');
+    if (libFilter) {
+      libFilter.addEventListener('input', () => AEGIS.renderCatalog());
+    }
+
+    // Start collapsed on narrow screens for uncluttered mobile reading
+    if (global.innerWidth <= 1080) {
+      document.getElementById('appShell')?.classList.add('right-collapsed');
+    }
+    if (global.innerWidth <= 760) {
+      document.getElementById('appShell')?.classList.add('left-collapsed');
+    }
+
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      const statusBtn = document.getElementById('btnStatusPill');
+      const statusPop = document.getElementById('statusPopover');
+      if (statusBtn && statusPop) {
+        statusBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          statusPop.classList.toggle(':popover-open');
+        });
+        document.addEventListener('click', (e) => {
+          if (!statusPop.contains(e.target) && e.target !== statusBtn) {
+            statusPop.classList.remove(':popover-open');
+          }
+        });
+      }
     }
 
     AEGIS.initDialogFallbacks();
@@ -852,35 +1052,48 @@
       AEGIS.storage.setAiConfig({ ...AEGIS.storage.getAiConfig(), model: e.target.value });
     });
 
-    // A2 Safety & medical banner + first-run acknowledgement (starts visible for zero CLS)
-    const banner = document.getElementById('safetyBanner');
-    const dismissBtn = document.getElementById('btnDismissSafetyBanner');
-    const showBannerBtn = document.getElementById('btnShowSafetyBanner');
-    try {
-      if (banner && global.sessionStorage.getItem('aegis_safety_banner_dismissed') === '1') {
-        banner.hidden = true;
-      }
-    } catch (e) {}
-    dismissBtn?.addEventListener('click', () => {
-      if (banner) banner.hidden = true;
-      try { global.sessionStorage.setItem('aegis_safety_banner_dismissed', '1'); } catch (e) {}
-    });
-    showBannerBtn?.addEventListener('click', () => {
-      try { global.sessionStorage.removeItem('aegis_safety_banner_dismissed'); } catch (e) {}
-      if (banner) {
-        banner.hidden = false;
-        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    });
-
     const disclaimerDlg = document.getElementById('disclaimerDialog');
     const ackBtn = document.getElementById('btnAckDisclaimer');
+    const showNoticeBtn = document.getElementById('btnShowSafetyBanner');
     ackBtn?.addEventListener('click', () => {
+      const permChk = document.getElementById('chkHideSafetyPermanent');
+      const hidePerm = permChk ? Boolean(permChk.checked) : true;
       AEGIS.storage.setDisclaimerAck(true);
+      if (hidePerm) {
+        AEGIS.setHideSafetyNotices(true);
+      } else {
+        AEGIS.setHideSafetyNotices(false);
+      }
       disclaimerDlg?.close();
     });
-    if (disclaimerDlg && !AEGIS.storage.getDisclaimerAck()) {
-      disclaimerDlg.showModal();
-    }
+    showNoticeBtn?.addEventListener('click', () => {
+      const pop = document.getElementById('statusPopover');
+      if (pop && typeof pop.hidePopover === 'function') {
+        try { pop.hidePopover(); } catch (e) {}
+      }
+      const permChk = document.getElementById('chkHideSafetyPermanent');
+      if (permChk) permChk.checked = AEGIS.storage.getHideSafetyNotices();
+      disclaimerDlg?.showModal();
+    });
+
+    (async () => {
+      let hideOnDrive = AEGIS.storage.getHideSafetyNotices();
+      try {
+        const res = await fetch('/api/prefs', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.prefs && typeof data.prefs.hideSafetyNotices === 'boolean') {
+            hideOnDrive = data.prefs.hideSafetyNotices;
+            AEGIS.storage.setHideSafetyNotices(hideOnDrive);
+            if (hideOnDrive) AEGIS.storage.setDisclaimerAck(true);
+            applySafetyVisibility(hideOnDrive);
+          }
+        }
+      } catch (e) {}
+
+      if (disclaimerDlg && !hideOnDrive && !AEGIS.storage.getDisclaimerAck()) {
+        disclaimerDlg.showModal();
+      }
+    })();
   });
 })(window);

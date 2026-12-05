@@ -3,8 +3,10 @@
 
   const AEGIS = (global.AEGIS = global.AEGIS || {});
   const KEYS = {
-    theme: 'aegis_theme',
+    theme: 'aegis_color_scheme',
     chatHistory: 'aegis_chat_history',
+    threads: 'aegis_threads_v1',
+    activeThreadId: 'aegis_active_thread_id',
     bookmarks: 'aegis_bookmarks',
     checklist: 'aegis_checklist_state',
     fieldNotes: 'aegis_field_notes',
@@ -12,6 +14,7 @@
     aiConfig: 'aegis_ai_config',
     voiceConfig: 'aegis_voice_config',
     disclaimerAck: 'aegis_disclaimer_ack_v1',
+    hideSafetyNotices: 'aegis_hide_safety_notices_v1',
     disableForagingAi: 'aegis_disable_foraging_ai'
   };
 
@@ -36,14 +39,19 @@
   AEGIS.storage = {
     getTheme() {
       try {
-        return global.localStorage.getItem(KEYS.theme) || 'tactical';
+        const val = global.localStorage.getItem(KEYS.theme);
+        return val === 'light' || val === 'dark' ? val : 'system';
       } catch (e) {
-        return 'tactical';
+        return 'system';
       }
     },
     setTheme(theme) {
       try {
-        global.localStorage.setItem(KEYS.theme, theme);
+        if (theme === 'light' || theme === 'dark') {
+          global.localStorage.setItem(KEYS.theme, theme);
+        } else {
+          global.localStorage.removeItem(KEYS.theme);
+        }
       } catch (e) {}
     },
     getChatHistory() {
@@ -55,6 +63,42 @@
     clearChatHistory() {
       try {
         global.localStorage.removeItem(KEYS.chatHistory);
+      } catch (e) {}
+    },
+    getThreads() {
+      const existing = readJSON(KEYS.threads, null);
+      if (Array.isArray(existing)) return existing;
+      const legacy = readJSON(KEYS.chatHistory, []);
+      if (Array.isArray(legacy) && legacy.length > 0) {
+        const firstUser = legacy.find((t) => t && t.role === 'user');
+        const title = firstUser && firstUser.content
+          ? String(firstUser.content).trim().slice(0, 48)
+          : 'Previous Conversation';
+        const migrated = [{
+          id: `thread-${Date.now()}`,
+          title,
+          updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          messages: legacy.slice(-20)
+        }];
+        writeJSON(KEYS.threads, migrated);
+        return migrated;
+      }
+      return [];
+    },
+    setThreads(threads) {
+      return writeJSON(KEYS.threads, (threads || []).slice(0, 30));
+    },
+    getActiveThreadId() {
+      try {
+        return global.localStorage.getItem(KEYS.activeThreadId) || null;
+      } catch (e) {
+        return null;
+      }
+    },
+    setActiveThreadId(id) {
+      try {
+        if (id) global.localStorage.setItem(KEYS.activeThreadId, String(id));
+        else global.localStorage.removeItem(KEYS.activeThreadId);
       } catch (e) {}
     },
     getBookmarks() {
@@ -154,6 +198,18 @@
     setDisclaimerAck(ack) {
       try {
         global.localStorage.setItem(KEYS.disclaimerAck, ack ? '1' : '0');
+      } catch (e) {}
+    },
+    getHideSafetyNotices() {
+      try {
+        return global.localStorage.getItem(KEYS.hideSafetyNotices) === '1';
+      } catch (e) {
+        return false;
+      }
+    },
+    setHideSafetyNotices(hidden) {
+      try {
+        global.localStorage.setItem(KEYS.hideSafetyNotices, hidden ? '1' : '0');
       } catch (e) {}
     },
     getDisableForagingAi() {

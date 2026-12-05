@@ -1,27 +1,32 @@
 [
   {
-    "label": "Ready Offline",
-    "start": 0.45,
-    "end": 16.01
+    "label": "3-Pane AI",
+    "start": 0.0,
+    "end": 15.87
   },
   {
-    "label": "Snap Photo AI",
-    "start": 16.01,
-    "end": 31.87
+    "label": "Engineering",
+    "start": 15.87,
+    "end": 32.2
   },
   {
-    "label": "Fix & Voice",
-    "start": 31.87,
-    "end": 46.42
+    "label": "Solar & Hydro",
+    "start": 32.2,
+    "end": 47.89
   },
   {
-    "label": "17k Search",
-    "start": 46.42,
-    "end": 61.11
+    "label": "Food & Hydro",
+    "start": 47.89,
+    "end": 61.67
   },
   {
-    "label": "Built Ready",
-    "start": 61.11,
-    "end": 73.75
+    "label": "Calculators",
+    "start": 61.67,
+    "end": 74.31
+  },
+  {
+    "label": "Voice & Dark",
+    "start": 74.31,
+    "end": 88.85
   }
 ]

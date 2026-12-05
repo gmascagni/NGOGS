@@ -6,11 +6,11 @@
   const VOICES = [
     { id: 'nurse_claire', label: 'Claire — Young Nurse (Warm & Calm)' },
     { id: 'nurse_nicole', label: 'Nicole — Gentle Nurse (Soft & Soothing)' },
-    { id: 'af_heart', label: 'Heart (Natural Young Female)' },
-    { id: 'af_bella', label: 'Bella (Clear Young Female)' },
-    { id: 'af_sky', label: 'Sky (Youthful Friendly Female)' },
-    { id: 'af_sarah', label: 'Sarah (Steady Clinical Female)' },
     { id: 'nurse_emma', label: 'Emma — Young Nurse (British Calm)' },
+    { id: 'af_sky', label: 'Sky (Youthful Friendly Female)' },
+    { id: 'af_bella', label: 'Bella (Bright Young Female)' },
+    { id: 'af_heart', label: 'Heart (Natural Young Female)' },
+    { id: 'af_sarah', label: 'Sarah (Steady Clinical Female)' },
     { id: 'am_michael', label: 'Michael (Calm Male)' },
     { id: 'bm_george', label: 'George (British Male)' }
   ];
@@ -26,7 +26,9 @@
     audioUrl: null,
     autoTimer: null,
     cache: new Map(),
-    inflight: new Map()
+    inflight: new Map(),
+    testAudioEl: null,
+    testAudioUrl: null
   };
 
   function getConfig() {
@@ -129,8 +131,9 @@
         throw new Error(`TTS HTTP ${res.status}`);
       }
       const usedEngine = res.headers.get('X-AEGIS-TTS-Engine') || cfg.engine;
+      const usedVoice = res.headers.get('X-AEGIS-TTS-Voice') || cfg.voice;
       const blob = await res.blob();
-      const result = { blob, usedEngine };
+      const result = { blob, usedEngine, usedVoice };
       state.cache.set(cacheKey, result);
       return result;
     })();
@@ -166,7 +169,25 @@
     }, sec * 1000);
   }
 
-  function speakWithWebSpeech(text, speed, onDone) {
+  function stopTestAudio() {
+    if (state.testAudioEl) {
+      try {
+        state.testAudioEl.pause();
+        state.testAudioEl.onended = null;
+        state.testAudioEl.onerror = null;
+      } catch (e) {}
+      state.testAudioEl = null;
+    }
+    if (state.testAudioUrl) {
+      try { URL.revokeObjectURL(state.testAudioUrl); } catch (e) {}
+      state.testAudioUrl = null;
+    }
+    if (global.speechSynthesis) {
+      try { global.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function speakWithWebSpeech(text, speed, onDone, voiceId) {
     if (!('speechSynthesis' in global)) {
       onDone();
       return;
@@ -174,7 +195,11 @@
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = Math.max(0.6, Math.min(1.6, Number(speed) || 1.0));
     const voices = global.speechSynthesis.getVoices();
-    const preferred = voices.find((v) => /en/i.test(v.lang) && /aria|jenny|ava|samantha|victoria|sara|michelle|sonia|zira|female|natural/i.test(v.name)) ||
+    const wantMale = /^(?:am_|bm_)/.test(String(voiceId || ''));
+    const pattern = wantMale
+      ? /guy|george|daniel|david|mark|ryan|male/i
+      : /aria|jenny|ava|samantha|victoria|sara|michelle|sonia|zira|female|natural/i;
+    const preferred = voices.find((v) => /en/i.test(v.lang) && pattern.test(v.name)) ||
                       voices.find((v) => /en/i.test(v.lang));
     if (preferred) utter.voice = preferred;
     utter.onend = onDone;
@@ -207,9 +232,17 @@
     if (cfg.engine !== 'browser' && global.location.protocol.startsWith('http')) {
       try {
         if (engineBadge) engineBadge.textContent = 'SYNTHESIZING...';
-        const { blob, usedEngine } = await fetchWavBlob(step.text, cfg);
+        const { blob, usedEngine, usedVoice } = await fetchWavBlob(step.text, cfg);
         if (state.index !== stepIdxAtStart || !state.playing) return;
-        if (engineBadge) engineBadge.textContent = `ENGINE: ${usedEngine.toUpperCase()}`;
+        if (engineBadge) {
+          if (usedEngine === 'piper') {
+            engineBadge.textContent = 'ENGINE: PIPER (SINGLE VOICE ONLY — SWITCH TO KOKORO TO CHANGE VOICES)';
+          } else {
+            const voiceObj = VOICES.find((v) => v.id === usedVoice);
+            const vName = voiceObj ? voiceObj.label.split(' (')[0] : usedVoice;
+            engineBadge.textContent = `ENGINE: ${usedEngine.toUpperCase()} · ${vName.toUpperCase()}`;
+          }
+        }
 
         const url = URL.createObjectURL(blob);
         state.audioUrl = url;
@@ -217,19 +250,21 @@
         state.audioEl = audio;
         audio.onended = onStepFinished;
         audio.onerror = () => {
-          if (engineBadge) engineBadge.textContent = 'ENGINE: BROWSER OS';
-          speakWithWebSpeech(step.text, cfg.speed, onStepFinished);
+          if (engineBadge) engineBadge.textContent = 'ENGINE: BROWSER OS (AUDIO PLAYBACK FALLBACK)';
+          speakWithWebSpeech(step.text, cfg.speed, onStepFinished, cfg.voice);
         };
         prefetchNext();
         await audio.play();
         return;
       } catch (e) {
-        // Fall back seamlessly to browser Web Speech API
+        if (engineBadge) engineBadge.textContent = 'ENGINE: BROWSER OS (LOCAL TTS UNAVAILABLE)';
+        speakWithWebSpeech(step.text, cfg.speed, onStepFinished, cfg.voice);
+        return;
       }
     }
 
     if (engineBadge) engineBadge.textContent = 'ENGINE: BROWSER OS';
-    speakWithWebSpeech(step.text, cfg.speed, onStepFinished);
+    speakWithWebSpeech(step.text, cfg.speed, onStepFinished, cfg.voice);
   }
 
   function updatePlayButton() {
@@ -270,6 +305,16 @@
     updatePlayButton();
   }
 
+  function syncEngineVoiceHints() {
+    const engineSel = document.getElementById('vgEngineSelect');
+    const voiceSel = document.getElementById('vgVoiceSelect');
+    if (!engineSel || !voiceSel) return;
+    const singleVoiceMode = engineSel.value === 'piper';
+    voiceSel.title = singleVoiceMode
+      ? 'Piper uses a single built-in voice. Switch TTS Engine to Auto or Kokoro-82M to hear different voices.'
+      : 'Select Kokoro-82M neural voice persona';
+  }
+
   function syncControlsFromConfig() {
     const cfg = getConfig();
     const voiceSel = document.getElementById('vgVoiceSelect');
@@ -285,11 +330,13 @@
           voiceSel.appendChild(opt);
         });
       }
-      voiceSel.value = VOICES.some((v) => v.id === cfg.voice) ? cfg.voice : 'nurse_claire';
+      const resolvedId = cfg.voice === 'bf_emma' ? 'nurse_emma' : cfg.voice;
+      voiceSel.value = VOICES.some((v) => v.id === resolvedId) ? resolvedId : 'nurse_claire';
     }
     if (speedSel) speedSel.value = String(cfg.speed);
     if (engineSel) engineSel.value = cfg.engine;
     if (autoSel) autoSel.value = String(cfg.autoAdvanceSec);
+    syncEngineVoiceHints();
   }
 
   AEGIS.voiceGuide = {
@@ -419,24 +466,47 @@
     },
 
     async testVoice(voice, speed, engine) {
+      stopTestAudio();
       const cfg = {
         voice: voice || getConfig().voice,
         speed: Number(speed) || getConfig().speed,
         engine: engine || getConfig().engine
       };
       const phrase = 'Hello, AEGIS offline voice guide is ready. Take a steady breath and confirm the scene is safe before starting.';
+      let errMsg = null;
       if (cfg.engine !== 'browser' && global.location.protocol.startsWith('http')) {
         try {
-          const { blob, usedEngine } = await fetchWavBlob(phrase, cfg);
+          const { blob, usedEngine, usedVoice } = await fetchWavBlob(phrase, cfg);
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
-          audio.onended = () => URL.revokeObjectURL(url);
+          state.testAudioUrl = url;
+          state.testAudioEl = audio;
+          audio.onended = () => {
+            if (state.testAudioEl === audio) {
+              state.testAudioEl = null;
+            }
+            if (state.testAudioUrl === url) {
+              try { URL.revokeObjectURL(url); } catch (e) {}
+              state.testAudioUrl = null;
+            }
+          };
+          audio.onerror = () => {
+            if (state.testAudioEl === audio) state.testAudioEl = null;
+            if (state.testAudioUrl === url) {
+              try { URL.revokeObjectURL(url); } catch (e) {}
+              state.testAudioUrl = null;
+            }
+          };
           await audio.play();
-          return usedEngine;
-        } catch (e) {}
+          return { engine: usedEngine, voice: usedVoice, error: null };
+        } catch (e) {
+          errMsg = (e && e.message) ? e.message : 'Local TTS request failed';
+        }
+      } else if (cfg.engine !== 'browser') {
+        errMsg = 'Opened via file:// (local HTTP server required)';
       }
-      speakWithWebSpeech(phrase, cfg.speed, () => {});
-      return 'browser';
+      speakWithWebSpeech(phrase, cfg.speed, () => {}, cfg.voice);
+      return { engine: 'browser', voice: 'browser', error: errMsg };
     },
 
     init() {
@@ -489,6 +559,7 @@
       });
       engineSel?.addEventListener('change', () => {
         saveConfig({ engine: engineSel.value });
+        syncEngineVoiceHints();
         speakCurrentStep();
       });
       autoSel?.addEventListener('change', () => {

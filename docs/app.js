@@ -1,4 +1,4 @@
-/* Noob's Guide to Off-Grid Survival — Interactive Launch Experience */
+/* AEGIS — Interactive Product Showcase Logic */
 (function (global) {
   'use strict';
 
@@ -6,88 +6,91 @@
     engine: {
       title: 'Fouled Spark Plug & Engine No-Start',
       guardrail: null,
-      issue: 'Heavy carbon & oil soot bridging the spark plug electrodes, preventing consistent ignition under compression.',
+      issue: 'Heavy carbon and oil soot bridging the spark plug electrodes, preventing consistent ignition under compression.',
       warning: 'Disconnect the spark plug boot completely before removing the plug or turning the flywheel. Allow the cylinder head to cool before unscrewing.',
       tools: '13/16 in (21 mm) spark plug socket, brass wire brush, feeler gauge (0.030 in / 0.76 mm), clean rag.',
       steps: [
-        'Remove plug and inspect insulator tip for wet fuel (flooded) vs. dry black soot (rich air-fuel mixture or clogged air filter).',
-        'Scrub electrode and threads with a brass brush (never steel-grit blast ceramic insulators) and flush with carb cleaner or clean fuel.',
-        'Set electrode gap to 0.030 in (0.76 mm) with a wire feeler gauge and inspect air filter foam for oil saturation.',
-        'Reinstall hand-tight plus 1/4 turn with socket, reconnect boot, and pull starter with choke half open.'
+        'Remove the plug and inspect the tip for wet fuel (flooded) versus dry black soot (rich mixture or clogged air filter).',
+        'Scrub electrodes and threads with a brass brush and flush cleanly with carb cleaner or fresh fuel.',
+        'Set electrode gap to 0.030 in (0.76 mm) with a wire feeler gauge and inspect the air filter foam.',
+        'Reinstall hand-tight plus 1/4 turn, reconnect the boot, and pull the starter with choke half open.'
       ],
-      ref: 'Small Engine & Diesel Troubleshooting Manual (Carburetors & Ignition, p. 114)'
+      ref: 'Small Engine & Diesel Troubleshooting Manual (p. 28)'
     },
     solar: {
       title: 'Off-Grid Solar Charge Controller Under-Voltage Lockout',
       guardrail: null,
       issue: 'Lithium iron phosphate battery bank tripped low-voltage disconnect (below 11.2 V on 12 V system) or low-temperature charging cutoff (< 0°C / 32°F).',
-      warning: 'NEVER force-charge a frozen LiFePO4 battery below 0°C (32°F)—permanent metallic lithium plating can short cells internally. Isolate PV array breaker before checking terminals.',
-      tools: 'Digital multimeter, insulated wrench, infrared or probe thermometer, replacement inline DC fuse.',
+      warning: 'NEVER force-charge a frozen LiFePO4 battery below 0°C (32°F)—permanent lithium plating can short cells internally. Open the solar breaker before checking terminals.',
+      tools: 'Digital multimeter, insulated wrench, thermometer, spare inline DC fuse.',
       steps: [
-        'Measure battery resting voltage across main terminals and verify enclosure temperature is above freezing before enabling charge.',
-        'Inspect inline DC fuse/breaker within 7 inches of the battery positive post for oxidation or loose compression lugs.',
-        'Confirm solar panel open-circuit voltage exceeds controller wake threshold and torque lugs cleanly.'
+        'Measure resting battery voltage across terminals and verify the battery enclosure is above freezing.',
+        'Inspect the inline DC fuse/breaker within 7 inches of the battery positive post for loose lugs.',
+        'Connect battery to the MPPT controller first so it detects system voltage cleanly, then close the solar breaker last.'
       ],
-      ref: 'Off-Grid Solar PV Design Guide (Battery Protection & Sizing, p. 88)'
+      ref: 'Off-Grid Solar PV Design Guide (pp. 9, 14)'
     },
     foraging: {
       title: 'Wild Umbel Botanical Specimen (Foraging Guardrail Active)',
       guardrail: 'CRITICAL FORAGING SAFETY GUARDRAIL: NEVER eat, chew, or taste any wild plant or mushroom based on photo or AI analysis. White umbrella-flower clusters with speckled or hollow stems closely match lethal poison hemlock and water hemlock. Confirm with at least two independent printed field guides or a local expert.',
-      issue: 'AI Identification Disabled for Edible Clearance — Visual Features Flagged for Manual Keying Only.',
-      warning: 'Do not rely on smartphone or offline vision models for wild edibility decisions. Even small tastes of hemlock or toxic mushrooms can be fatal.',
-      tools: 'At least two printed regional botanical keys, hand lens, gloves (wash hands after handling unknown sap).',
+      issue: 'AI edibility clearance is intentionally blocked—visual features are flagged for manual printed keying only.',
+      warning: 'Do not rely on camera or offline vision models for wild edibility decisions. Even small tastes of hemlock or toxic mushrooms can be fatal.',
+      tools: 'Two printed regional botanical keys, hand lens, gloves (wash hands after handling unknown sap).',
       steps: [
-        'Verify stem cross-section, leaf venation, hairiness (Queen Anne’s lace has hairy stems; poison hemlock stems are smooth, hollow, and purple-spotted), and root odor against printed keys.',
-        'Remember that field survival edibility tests are last-resort only and do NOT detect slow-acting or cumulative organ toxins such as mushroom toxins.',
-        'When any feature matches an umbel/carrot-family lookalike, treat as toxic and discard.'
+        'Verify stem cross-section, leaf venation, hairiness (poison hemlock stems are smooth, hollow, and purple-spotted), and root odor against printed keys.',
+        'Remember that field edibility tests do NOT detect slow-acting or cumulative organ toxins.',
+        'When any feature matches a carrot-family lookalike, treat as toxic and discard.'
       ],
-      ref: 'US Army Survival Manual FM 21-76 (Ch. 9 Survival Use of Plants, pp. 100–104)'
+      ref: 'Edible Wild Plants Identification & Survival Manual'
     }
   };
 
   const MANUAL_SEARCH_ITEMS = [
-    { keywords: ['bleach', 'water', 'chlorine', 'purify', 'boil'], title: 'Emergency Water Purification Manual', page: 'p. 29', text: 'EPA/CDC baseline for 6% unscented plain bleach: add 2 drops (0.10 mL) per Liter or 8 drops per US gallon for clear water; double if cloudy after cloth pre-filtering. Wait 30 min (60 min if <10°C).' },
-    { keywords: ['tourniquet', 'bleed', 'march', 'hemorrhage', 'trauma'], title: 'Emergency War Surgery & FM 4-25.11', page: 'p. 543', text: 'Apply windlass tourniquet 2–3 inches above bleeding site (never over a joint). If bleeding continues or distal pulse persists, place a second tourniquet side-by-side. Do not loosen; mark time clearly.' },
-    { keywords: ['ors', 'dehydration', 'salt', 'sugar', 'rehydration'], title: 'Where There Is No Doctor (Werner)', page: 'p. 199', text: 'WHO home-mix Oral Rehydration Solution: dissolve 6 level teaspoons white sugar and 1/2 level teaspoon salt per 1 Liter purified water. Must taste no saltier than tears; no honey for infants <12 months.' },
-    { keywords: ['generator', 'power', 'interlock', 'transfer', 'co', 'carbon'], title: 'Off-Grid Power & Safety Playbook', page: 'Step 1', text: 'Run generators at least 20 ft (6 m) outdoors downwind with a battery CO alarm inside. Use a code-compliant manual transfer switch or breaker interlock—never back-feed through a wall outlet.' },
-    { keywords: ['spark', 'engine', 'plug', 'diesel', 'carburetor'], title: 'Small Engine & Diesel Repair Manual', page: 'p. 114', text: 'Inspect spark plug soot deposits, clean electrodes with a brass brush, set gap to 0.030 in (0.76 mm), and check foam air element for oil saturation.' },
-    { keywords: ['hemlock', 'plant', 'foraging', 'edible', 'mushroom'], title: 'US Army Survival Manual FM 21-76', page: 'p. 100', text: 'Never eat mushrooms in survival situations. Avoid carrot/parsley-like umbels, purple-spotted stems, milky sap, or almond-scented foliage. Never eat any wild plant based on AI photo results.' }
+    { keywords: ['pulley', 'rigging', 'z-drag', 'haul', 'winch', 'mechanical'], category: 'Field Engineering', title: 'Pulley Systems, Mechanical Advantage & Rigging', page: 'Machinery\'s Handbook p. 13', text: 'Build a 3:1 Z-drag with a progress-capture Prusik or 4:1 block-and-tackle. Keep two-point V-anchor angles <= 60° and stand outside the snap-back zone.' },
+    { keywords: ['solar', 'battery', 'mppt', 'wind', 'hydro', 'power'], category: 'Energy Generation', title: 'Off-Grid Solar PV, Wind & Micro-Hydro', page: 'Solar Guide p. 9 · Hydro p. 10', text: 'Connect the battery to the MPPT controller FIRST before solar panels. Keep LiFePO4 above 32°F (0°C) when charging, and always wire a diversion dump load for wind or micro-hydro.' },
+    { keywords: ['hydroponics', 'aquaponics', 'kratky', 'fish', 'lettuce', 'greens'], category: 'Water & Food', title: 'Hydroponics, Kratky & Aquaponics Systems', page: 'FAO Aquaponics pp. 6, 19', text: 'Grow leafy greens with zero electricity via the passive Kratky method (pH 5.8–6.2), or cycle gravel media beds with an auto-draining bell siphon (pH 6.8–7.0).' },
+    { keywords: ['root cellar', 'cellar', 'potatoes', 'carrots', 'storage', 'squash'], category: 'Water & Food', title: 'Root Cellars & Zero-Power Cold Storage', page: 'Root Cellaring p. 244', text: 'Run low intake and high exhaust convection vents. Store potatoes and carrots cold & moist (32–40°F, 90% RH) and isolate ethylene-producing apples and pears.' },
+    { keywords: ['salting', 'curing', 'meat', 'brine', 'pork', 'jerky', 'canning'], category: 'Water & Food', title: 'Salting, Dry-Curing & Brining Meats', page: 'Root Cellaring p. 58', text: 'Cure fresh meat strictly at 36–40°F using non-iodized salt (2.5–3% equilibrium cure or heavy salt-box packing). Always pressure-can low-acid meats at 240°F.' },
+    { keywords: ['knots', 'bowline', 'hitch', 'lashing', 'snare', 'traps', 'shelter'], category: 'Bushcraft & Hunting', title: 'Essential Field Knots, Traps & Shelters', page: 'Ashley Knots · Trapping p. 7', text: 'Use a Bowline for fixed non-slip loops, Taut-Line or Trucker\'s Hitch for tarp ridgelines, Palomar for fishing hooks, and Prusik loops for progress capture.' },
+    { keywords: ['bleach', 'water', 'chlorine', 'purify', 'boil'], category: 'Water & Food', title: 'Emergency Water Purification Manual', page: 'Water Manual p. 29', text: 'EPA/CDC 6% unscented plain bleach baseline: 2 drops (0.10 mL) per Liter or 8 drops per US gallon clear; double if cloudy after cloth pre-filtering. Wait 30 min (60 min < 10°C).' },
+    { keywords: ['tourniquet', 'bleed', 'march', 'hemorrhage', 'trauma'], category: 'Medical', title: 'Massive Hemorrhage & Trauma (MARCH)', page: 'War Surgery p. 543', text: 'Apply windlass tourniquet 2–3 inches above bleeding site (never over a joint). If bleeding continues, apply a second side-by-side. Do not loosen; mark time clearly.' }
   ];
 
   const SPEC_UNITS = {
     imperial: {
       unitBtn: 'Showing: US Imperial (Switch to Metric)',
       rows: [
-        { name: 'Water Chlorination (6% Unscented NaOCl)', val: '8 drops (0.40 mL) / US gal clear · 16 drops cloudy', warn: 'Plain bleach only; pre-filter cloudy water; wait 30 min (60 min <50°F)' },
-        { name: 'Drinking Water Boiling', val: '1 min rolling boil · 3 min above 6,500 ft', warn: 'Let cool in covered clean container; does not remove fuel/chemical spills' },
-        { name: 'WHO Home-Mix Rehydration (ORS)', val: '6 level tsp sugar + 1/2 level tsp salt in 1.05 qt', warn: 'Taste <= tears; NEVER double salt; no honey for infants <12 mo' },
-        { name: 'Portable Generator Placement', val: '>= 20 ft outdoors downwind of openings', warn: 'Use battery CO alarm inside; NEVER back-feed outlets (use transfer switch)' },
-        { name: 'Latrine Pit / Trench Setback', val: '>= 100 ft downhill from any water source', warn: 'Keep well above seasonal water table; cover waste promptly' },
-        { name: 'LiFePO4 Battery Charging Cutoff', val: 'Stop charging below 32°F (0°C)', warn: 'Cold charging causes permanent internal metallic lithium plating' }
+        { name: 'Water Chlorination (6% Unscented NaOCl)', val: '8 drops (0.40 mL) / US gal clear · 16 drops cloudy', warn: 'Plain bleach only; pre-filter cloudy water; wait 30 min (60 min < 50°F)' },
+        { name: 'Drinking Water Boiling', val: '1 min rolling boil · 3 min above 6,500 ft', warn: 'Cool in covered clean vessel; boiling does not remove chemical spills' },
+        { name: 'WHO Home-Mix Rehydration (ORS)', val: '6 level tsp sugar + 1/2 level tsp salt in 1.05 qt', warn: 'Taste <= tears; NEVER double salt; no honey for infants < 12 mo' },
+        { name: 'Meat Curing & Root Cellar Temp', val: '36–40°F curing · 32–40°F (90% RH) root cellar', warn: 'Above 40°F meat sours before salt penetrates; isolate ethylene fruits' },
+        { name: 'Pulley V-Anchor & Safety Factor', val: 'Keep V-angle <= 60° · 5:1 working load factor', warn: 'Exceeding 120° multiplies force past 100% per anchor leg; stay clear of snap-back' },
+        { name: 'Portable Generator & LiFePO4 Limits', val: '>= 20 ft outdoors downwind · No charge < 32°F', warn: 'Use a listed transfer switch & CO alarm; cold charging ruins LiFePO4 cells' }
       ]
     },
     metric: {
       unitBtn: 'Showing: Metric SI (Switch to US Imperial)',
       rows: [
-        { name: 'Water Chlorination (6% Unscented NaOCl)', val: '2 drops (0.10 mL) / Liter clear · 4 drops cloudy', warn: 'Plain bleach only; pre-filter cloudy water; wait 30 min (60 min <10°C)' },
-        { name: 'Drinking Water Boiling', val: '1 min rolling boil · 3 min above 2,000 m', warn: 'Let cool in covered clean container; does not remove fuel/chemical spills' },
-        { name: 'WHO Home-Mix Rehydration (ORS)', val: '25.2 g (6 tsp) sugar + 2.9 g (1/2 tsp) salt / 1 L', warn: 'Taste <= tears; NEVER double salt; no honey for infants <12 mo' },
-        { name: 'Portable Generator Placement', val: '>= 6 m outdoors downwind of openings', warn: 'Use battery CO alarm inside; NEVER back-feed outlets (use transfer switch)' },
-        { name: 'Latrine Pit / Trench Setback', val: '>= 30 m downhill from any water source', warn: 'Keep well above seasonal water table; cover waste promptly' },
-        { name: 'LiFePO4 Battery Charging Cutoff', val: 'Stop charging below 0°C (32°F)', warn: 'Cold charging causes permanent internal metallic lithium plating' }
+        { name: 'Water Chlorination (6% Unscented NaOCl)', val: '2 drops (0.10 mL) / Liter clear · 4 drops cloudy', warn: 'Plain bleach only; pre-filter cloudy water; wait 30 min (60 min < 10°C)' },
+        { name: 'Drinking Water Boiling', val: '1 min rolling boil · 3 min above 2,000 m', warn: 'Cool in covered clean vessel; boiling does not remove chemical spills' },
+        { name: 'WHO Home-Mix Rehydration (ORS)', val: '25.2 g (6 tsp) sugar + 2.9 g (1/2 tsp) salt / 1 L', warn: 'Taste <= tears; NEVER double salt; no honey for infants < 12 mo' },
+        { name: 'Meat Curing & Root Cellar Temp', val: '2–4°C curing · 0–4°C (90% RH) root cellar', warn: 'Above 4°C meat sours before salt penetrates; isolate ethylene fruits' },
+        { name: 'Pulley V-Anchor & Safety Factor', val: 'Keep V-angle <= 60° · 5:1 working load factor', warn: 'Exceeding 120° multiplies force past 100% per anchor leg; stay clear of snap-back' },
+        { name: 'Portable Generator & LiFePO4 Limits', val: '>= 6 m outdoors downwind · No charge < 0°C', warn: 'Use a listed transfer switch & CO alarm; cold charging ruins LiFePO4 cells' }
       ]
     }
   };
 
   let chapters = [
-    { start: 0.45, label: 'Ready Offline' },
-    { start: 16.01, label: 'Snap Photo AI' },
-    { start: 31.89, label: 'Fix & Voice' },
-    { start: 46.44, label: '17k Search' },
-    { start: 61.12, label: 'Built Ready' }
+    { start: 0, label: '3-Pane AI' },
+    { start: 15.87, label: 'Engineering' },
+    { start: 32.20, label: 'Solar & Hydro' },
+    { start: 47.89, label: 'Food & Hydro' },
+    { start: 61.67, label: 'Calculators' },
+    { start: 74.31, label: 'Voice & Dark' }
   ];
 
-  // Top-layer dialog animation probe (animate-to-from-top-layer guide)
+  // Top-layer dialog exit support probe (animate-to-from-top-layer guide)
   let supportsDisplayTransition;
   function canTransitionDisplay() {
     if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
@@ -116,7 +119,7 @@
       if (animations.length > 0) {
         await Promise.race([
           Promise.allSettled(animations.map((a) => a.finished)),
-          new Promise((r) => setTimeout(r, 2000))
+          new Promise((r) => setTimeout(r, 1200))
         ]);
       }
       if (!dialog.hasAttribute('data-closing')) return;
@@ -138,34 +141,44 @@
     const bar = document.getElementById('chapterBar');
     if (!video || !bar) return;
 
-    function renderChapterButtons() {
+    function syncChapterButtons() {
       const btns = Array.from(bar.querySelectorAll('.chapter-btn'));
       btns.forEach((btn, idx) => {
         const ch = chapters[idx];
         if (!ch) return;
         btn.dataset.start = String(ch.start);
         const tEl = btn.querySelector('.ch-time');
+        const lEl = btn.querySelector('.ch-label');
         if (tEl) tEl.textContent = formatSec(ch.start);
+        if (lEl && ch.label) lEl.textContent = ch.label;
       });
     }
 
-    // Load exact narrated chapter offsets if generated alongside walkthrough.mp4
     fetch('./media/chapters.json')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (Array.isArray(data) && data.length === chapters.length) {
+        if (Array.isArray(data) && data.length > 0) {
           chapters = data;
-          renderChapterButtons();
+          syncChapterButtons();
         }
       })
       .catch(() => {});
 
     function playFrom(sec) {
       if (posterBtn) posterBtn.hidden = true;
-      try {
-        video.currentTime = Number(sec) || 0;
-      } catch (e) {}
-      video.play().catch(() => {});
+      const target = Math.max(0, Number(sec) || 0);
+      const seekAndPlay = () => {
+        try {
+          video.currentTime = target;
+        } catch (e) {}
+        video.play().catch(() => {});
+      };
+      if (video.readyState >= 1) {
+        seekAndPlay();
+      } else {
+        video.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+        video.load();
+      }
     }
 
     posterBtn?.addEventListener('click', () => playFrom(0));
@@ -217,9 +230,9 @@
       btn.addEventListener('click', () => {
         if (img) {
           img.src = btn.getAttribute('data-inspect-img') || '';
-          img.alt = btn.getAttribute('data-inspect-title') || 'Field scene preview';
+          img.alt = btn.getAttribute('data-inspect-title') || 'AEGIS screen preview';
         }
-        if (title) title.textContent = btn.getAttribute('data-inspect-title') || 'Scene Preview';
+        if (title) title.textContent = btn.getAttribute('data-inspect-title') || 'Screen Preview';
         if (caption) caption.textContent = btn.getAttribute('data-inspect-desc') || '';
         dialog.removeAttribute('data-closing');
         dialog.showModal();
@@ -233,7 +246,7 @@
       closeTopLayer(dialog);
     });
 
-    // Safari / fallback light-dismiss handler (light-dismiss-a-dialog guide)
+    // Safari fallback for light-dismiss (light-dismiss-a-dialog guide)
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       dialog.addEventListener('click', (event) => {
         if (event.target !== dialog) return;
@@ -274,12 +287,11 @@
     head.textContent = data.title;
     panel.appendChild(head);
 
-    const blocks = [
+    [
       { label: '1. Likely Issue', val: data.issue },
       { label: '2. Safety Warning', val: data.warning },
       { label: '3. Required Tools', val: data.tools }
-    ];
-    blocks.forEach((b) => {
+    ].forEach((b) => {
       const div = document.createElement('div');
       div.className = 'diag-section';
       const h4 = document.createElement('h4');
@@ -304,7 +316,7 @@
     panel.appendChild(stepDiv);
 
     const refP = document.createElement('p');
-    refP.style.cssText = 'font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-green); margin-top:0.6rem;';
+    refP.className = 'diag-ref';
     refP.textContent = `Manual Reference: ${data.ref}`;
     panel.appendChild(refP);
   }
@@ -322,11 +334,18 @@
       const low = (q || '').trim().toLowerCase();
       const hits = !low
         ? MANUAL_SEARCH_ITEMS.slice(0, 3)
-        : MANUAL_SEARCH_ITEMS.filter((item) =>
-            item.keywords.some((k) => low.includes(k) || k.includes(low)) ||
-            item.title.toLowerCase().includes(low) ||
-            item.text.toLowerCase().includes(low)
-          );
+        : MANUAL_SEARCH_ITEMS
+            .map((item) => {
+              let score = 0;
+              if (item.keywords.some((k) => k === low)) score += 10;
+              else if (item.keywords.some((k) => k.startsWith(low) || low.startsWith(k + ' '))) score += 6;
+              else if (item.title.toLowerCase().includes(low)) score += 5;
+              else if (item.category.toLowerCase().includes(low) || item.text.toLowerCase().includes(low)) score += 2;
+              return { item, score };
+            })
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .map((x) => x.item);
 
       resultsBox.replaceChildren();
       const shown = hits.length > 0 ? hits.slice(0, 3) : MANUAL_SEARCH_ITEMS.slice(0, 3);
@@ -335,9 +354,9 @@
         card.className = 'hit-card';
         const meta = document.createElement('div');
         meta.className = 'hit-meta';
-        meta.textContent = `${item.title} · ${item.page}`;
+        meta.textContent = `${item.category} · ${item.page}`;
         const h4 = document.createElement('h4');
-        h4.textContent = item.keywords[0].toUpperCase();
+        h4.textContent = item.title;
         const p = document.createElement('p');
         p.textContent = item.text;
         card.append(meta, h4, p);
@@ -353,7 +372,7 @@
         runMiniSearch(q);
       });
     });
-    runMiniSearch('bleach');
+    runMiniSearch('pulley');
   }
 
   function initUnitToggleTable() {
@@ -389,7 +408,6 @@
   }
 
   function initScrollRevealFallback() {
-    // Fallback for scroll-driven entry effects (scroll-entry-exit-effects guide)
     if (
       !global.CSS?.supports?.('(animation-timeline: view()) and (animation-range: entry)') &&
       global.matchMedia('(prefers-reduced-motion: no-preference)').matches &&
@@ -397,8 +415,8 @@
     ) {
       const cards = document.querySelectorAll('.reveal-card');
       cards.forEach((el) => {
-        el.style.transform = 'translateY(18px)';
-        el.style.transition = 'transform 0.45s ease-out';
+        el.style.transform = 'translateY(16px)';
+        el.style.transition = 'transform 0.4s ease-out';
       });
       const observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
@@ -413,7 +431,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    global.initTerrainEngine?.(document.getElementById('terrainCanvas'));
     initVideoAndChapters();
     initLightbox();
     initInteractiveDemos();
